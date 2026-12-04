@@ -22,6 +22,7 @@
 @media(max-height:520px){#shopModal{--shop-pad:clamp(6px,1.3vw,16px);--shop-gap:5px}.shop-catalog,.shop-detail{gap:5px}.shop-dot{height:19px}.shop-head h2{font-size:clamp(16px,2.7vw,28px)}.shop-back{padding:3px 8px}.virtue-card{gap:2px;padding:2px}.card-mark{display:none}.card-name{font-size:clamp(8px,1.2vw,15px)}.card-pair{font-size:clamp(7px,.9vw,11px)}.card-state{font-size:clamp(6px,.75vw,9px)}.detail-top{gap:5px}.detail-title{font-size:clamp(17px,3vw,32px)}.detail-copy{font-size:clamp(10px,1.4vw,16px);line-height:1.35}.detail-footer{gap:5px}}
 @media(max-width:600px) and (min-height:521px){#shopModal{--shop-pad:7px;--shop-gap:4px}.shop-catalog,.shop-detail{gap:8px}.shop-head h2{font-size:16px}.shop-back{padding:4px 5px;font-size:9px}.card-name{font-size:8px}.card-pair{font-size:7px}.card-state{font-size:6px;letter-spacing:0}.card-mark{width:12px}.detail-copy{font-size:11px}.detail-title{font-size:18px}.detail-pair{font-size:10px}.shop-section{flex-wrap:wrap}.shop-count{font-size:8px}}
 
+.attack-status .boss-name{font-size:clamp(10px,1.5vw,18px)}.attack-status .health-caption{font-size:clamp(8px,1vw,12px)}
 </style>
 </head>
 <body>
@@ -34,7 +35,7 @@
   <div class="top">
     <section><div class="label">Health</div><div class="hearts" id="hearts" role="img" aria-label="5 of 5 hearts"></div><div class="health-caption" id="healthText">5 / 5 hearts</div></section>
     <section><div class="label">Time</div><div class="metric" id="time">00:00</div></section>
-    <section><div class="label">Round</div><div class="metric round-num" id="round">01</div></section>
+    <section><div class="label">Round</div><div class="metric round-num" id="round">01</div></section><section class="attack-status"><div class="label">Main attack</div><div class="boss-name" id="attackName">Simplicity</div><div class="health-caption" id="attackValue">1 DMG</div><div class="health-caption" id="attackReady">READY · click to attack</div></section>
   </div>
   <div><div class="bottom-left">
     <div class="gauge-group"><div class="gauge-title">DODGE</div><div class="gauge ready" id="dodgeL" role="meter" aria-label="Dodge charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="liquid"></div><div class="gauge-text"><span class="gauge-value">100%</span><span class="gauge-state">READY</span></div></div><div class="gauge-hint"><strong class="dodge-key">SPACE</strong><br><span class="style-name">Reversal</span></div></div>
@@ -106,18 +107,79 @@ const starters=[
  ['Resolve','Patience','Purity','Base damage: 1. Guaranteed hit. Destroys hostile bullets in a small area around the player. Slightly longer cooldown than Simplicity.'],
  ['Discipline','Temperance','Diligence','Base damage: 1. Gains +0.5 damage per second without attacking. Every attack reduces stored damage by 5, to a minimum of 1. No cap for now.']
 ].map(([name,a,b,desc])=>({name,a,b,desc,owned:true,type:'starter'}));
+const virtueDescriptions={"Modesty":"Base damage 1. While hostile bullets exist, keeping away from them stores bonus damage for your next attack.","Composure":"Base damage 1. Staying close to hostile bullets stores bonus damage for your next attack.","Restraint":"Base damage 1. A stronger Discipline: damage grows while not attacking and decreases on attack.","Forbearance":"Base damage 1. Damage increases as your remaining health falls.","Integrity":"Base damage 1. Losing health grants a temporary damage boost.","Service":"Base damage 1. Mouse aimed. Consecutive boss hits increase damage; hitting a wall resets it.","Stewardship":"Base damage 1. Damage builds while you avoid damage, Clutch and special attacks. Any of those resets the bonus.","Nurture":"Base damage 1. Restoring health grants a temporary damage boost.","Devotion":"Base damage 1. Damage builds while you remain near the boss; moving away resets the bonus.","Benevolence":"Base damage 1. Healing grants a lasting damage bonus for this run.","Compassion":"Base damage 1. Deals more damage to enemies with lower remaining health.","Magnanimity":"Base damage 1. Losing health lowers stored damage; healing increases it. Minimum damage 1.","Altruism":"Base damage 1 for now. Intended for high damage runs; disables currency earnings and special attacks.","Mercy":"Defeats enemies after surviving their individual timers. Weaker enemies require less time. Attacking resets all timers.","Grace":"Base damage 1. Bonus damage at exactly one heart if Clutch has not been used in this encounter.","Sacrifice":"A faster Mercy. Disables Clutch, but other healing remains possible. Attacking resets survival timers."};
+const virtueOrder=["Modesty","Composure","Restraint","Forbearance","Integrity","Service","Stewardship","Nurture","Devotion","Benevolence","Compassion","Magnanimity","Altruism","Mercy","Grace","Sacrifice"];
 const evolved=[
  ['Forbearance','Humility','Patience'],['Sacrifice','Humility','Charity'],['Modesty','Humility','Purity'],['Compassion','Humility','Kindness'],['Devotion','Humility','Diligence'],
  ['Magnanimity','Patience','Charity'],['Mercy','Patience','Kindness'],['Composure','Patience','Temperance'],
  ['Altruism','Charity','Purity'],['Benevolence','Charity','Kindness'],['Stewardship','Charity','Temperance'],['Service','Charity','Diligence'],
  ['Grace','Purity','Kindness'],['Restraint','Purity','Temperance'],['Integrity','Purity','Diligence'],['Nurture','Kindness','Diligence']
-].map(([name,a,b])=>({name,a,b,desc:'Attack mechanics not designed yet.',owned:false,type:'evolved'}));
+].map(([name,a,b])=>({name,a,b,desc:virtueDescriptions[name],owned:false,type:'evolved'})).sort((a,b)=>virtueOrder.indexOf(a.name)-virtueOrder.indexOf(b.name));
 const specials=['Humility','Patience','Charity','Purity','Kindness','Temperance','Diligence'].map(name=>({name,desc:'Special attack mechanics not designed yet.',owned:false,type:'special'}));
 specials.push({name:'???',desc:'???',owned:false,type:'mystery'});
 const shopPages=[starters,evolved,specials],shopTitles=['Starter attacks','Evolved attacks','Special attacks'],shopCounts=['5 owned','16 locked','7 + 1 unknown'];
 const virtueColors={Humility:'#d4af37',Patience:'#ef8290',Charity:'#55d992',Purity:'#e5a0d1',Kindness:'#61d4d0',Temperance:'#f3ae72',Diligence:'#aa9bf5'};
 let equippedMain='Simplicity',shopPage=0,shopSelection=0;
 try{const v=localStorage.getItem('sevenfold-main-virtue');if(starters.some(x=>x.name===v))equippedMain=v;}catch{}
+function createVirtueEngine(world) {
+ const rules={damage:1,bonus:1,normalCooldown:.5,resolveCooldown:.75,aimCooldown:.4,closeRange:150,resolveRadius:95,nearRange:45,farRange:110,devotionRange:200,buffDuration:5,shotSpeed:850,mercy:{standard:4,strong:8,miniboss:30,boss:60}};
+ const names=['Simplicity','Gentleness','Perseverance','Resolve','Discipline','Modesty','Composure','Restraint','Forbearance','Integrity','Service','Stewardship','Nurture','Devotion','Benevolence','Compassion','Magnanimity','Altruism','Mercy','Grace','Sacrifice'];
+ let name='Simplicity',stored=0,cooldown=0,buff=0,clutchUsed=false,shots=[],effects=[],targets=new Set(),bullets=new Set(),timers=new Map();
+ const base=()=>name==='Gentleness'?2:name==='Perseverance'?.5:rules.damage;
+ const active=t=>t&&t.alive!==false&&t.dead!==true&&(typeof t.hp!=='number'||t.hp>0)&&!t.virtueDefeated;
+ const hostile=b=>b&&b.active!==false&&!b.destroyed;
+ const isBoss=t=>t.kind==='boss'||t.kind==='miniboss';
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const living=()=>Array.from(targets).filter(active);
+ const nearest=(x,y,arr=living())=>arr.reduce((best,t)=>!best||Math.hypot(t.x-x,t.y-y)<Math.hypot(best.x-x,best.y-y)?t:best,null);
+ const timed=()=>name==='Mercy'||name==='Sacrifice';
+ function reset(next=name){name=names.includes(next)?next:'Simplicity';stored=0;cooldown=0;buff=0;clutchUsed=false;shots=[];effects=[];targets.clear();bullets.clear();timers.clear();}
+ function encounter(){targets.clear();bullets.clear();timers.clear();shots=[];effects=[];clutchUsed=false;if(name==='Devotion')stored=0;}
+ function registerTarget(t){if(!t||!Number.isFinite(t.x)||!Number.isFinite(t.y))throw Error('Target requires x and y');targets.add(t);if(!timers.has(t))timers.set(t,0);return t;}
+ function removeTarget(t){targets.delete(t);timers.delete(t);}
+ function registerBullet(b){if(!b||!Number.isFinite(b.x)||!Number.isFinite(b.y))throw Error('Bullet requires x and y');bullets.add(b);return b;}
+ function removeBullet(b){bullets.delete(b);}
+ function destroyBullet(b){if(typeof b.onDestroy==='function')b.onDestroy();b.destroyed=true;bullets.delete(b);}
+ function hit(t,amount){if(!active(t))return false;if(typeof t.onDamage==='function')t.onDamage(amount,name);else if(Number.isFinite(t.hp)){t.hp=Math.max(0,t.hp-amount);if(t.hp===0){t.virtueDefeated=true;if(typeof t.onDefeat==='function')t.onDefeat(name);}}else return false;return true;}
+ function defeat(t){if(!active(t))return;t.virtueDefeated=true;if(Number.isFinite(t.hp))t.hp=0;if(typeof t.onDefeat==='function')t.onDefeat(name);}
+ function damageFor(t=null){let b=base(),p=world.player(),hp=world.hp(),bonus=rules.bonus;switch(name){
+ case 'Discipline':case 'Restraint':case 'Perseverance':case 'Service':case 'Modesty':case 'Composure':case 'Stewardship':case 'Devotion':case 'Benevolence':case 'Magnanimity':return Math.max(b,b+stored);
+ case 'Forbearance':return b+Math.max(0,5-hp)*bonus;
+ case 'Integrity':case 'Nurture':return b+(buff>0?bonus:0);
+ case 'Compassion':return b+(t&&t.maxHp>0&&Number.isFinite(t.hp)?Math.max(0,Math.min(1,1-t.hp/t.maxHp))*bonus:0);
+ case 'Grace':return b+(hp===1&&!clutchUsed?bonus:0);
+ case 'Altruism':return b;
+ default:return b;}}
+ function onHealthChange(delta){if(delta<0){if(name==='Integrity')buff=rules.buffDuration;if(name==='Magnanimity')stored=Math.max(0,stored+delta*rules.bonus);if(name==='Stewardship')stored=0;}if(delta>0){if(name==='Nurture')buff=rules.buffDuration;if(name==='Benevolence'||name==='Magnanimity')stored+=delta*rules.bonus;}}
+ function canClutch(){return name!=='Sacrifice';}
+ function onClutch(){if(!canClutch())return false;clutchUsed=true;if(name==='Stewardship')stored=0;return true;}
+ function canSpecial(){return name!=='Altruism';}
+ function onSpecial(){if(!canSpecial())return false;if(name==='Stewardship')stored=0;return true;}
+ function canEarnCurrency(){return name!=='Altruism';}
+ function duration(t){return (rules.mercy[t.kind]||rules.mercy.standard)*(name==='Sacrifice'?.5:1);}
+ function attack(x,y){if(cooldown>0)return false;const p=world.player(),target=nearest(x,y),aimed=name==='Perseverance'||name==='Service';cooldown=aimed?rules.aimCooldown:name==='Resolve'?rules.resolveCooldown:rules.normalCooldown;
+ if(timed())for(const t of targets)timers.set(t,0);
+ if(aimed){let a=Math.atan2(y-p.y,x-p.x);shots.push({x:p.x,y:p.y,vx:Math.cos(a)*rules.shotSpeed,vy:Math.sin(a)*rules.shotSpeed});}
+ else{if(target&&(name!=='Gentleness'||dist(p,target)<=rules.closeRange)){hit(target,damageFor(target));effects.push({x:target.x,y:target.y,r:24,time:.25});}
+ if(name==='Resolve'){for(const b of bullets)if(hostile(b)&&dist(p,b)<=rules.resolveRadius)destroyBullet(b);effects.push({x:p.x,y:p.y,r:rules.resolveRadius,time:.3});}
+ else if(!target)effects.push({x:p.x,y:p.y,r:name==='Gentleness'?rules.closeRange:22,time:.2});
+ if(name==='Discipline')stored=Math.max(0,stored-5);
+ if(name==='Restraint')stored=Math.max(0,stored-1);
+ if(name==='Modesty'||name==='Composure')stored=0;}
+ return true;}
+ function tick(dt){cooldown=Math.max(0,cooldown-dt);buff=Math.max(0,buff-dt);const p=world.player();for(const t of targets)if(!active(t))removeTarget(t);for(const b of bullets)if(!hostile(b))bullets.delete(b);
+ if(name==='Discipline')stored+=.5*dt;
+ if(name==='Restraint'||name==='Stewardship')stored+=rules.bonus*dt;
+ if(name==='Modesty'||name==='Composure'){let d=Infinity;for(const b of bullets)d=Math.min(d,Math.max(0,dist(p,b)-(b.radius||0)-p.radius));if(bullets.size&&(name==='Modesty'?d>=rules.farRange:d<=rules.nearRange))stored+=rules.bonus*dt;}
+ if(name==='Devotion'){let t=nearest(p.x,p.y,living().filter(isBoss));if(t&&dist(p,t)<=rules.devotionRange)stored+=rules.bonus*dt;else stored=0;}
+ if(timed())for(const t of targets){let n=(timers.get(t)||0)+dt;timers.set(t,n);if(n>=duration(t)){defeat(t);removeTarget(t);}}
+ // Swept circle intersection, using the earliest collision before reaching an arena wall.
+ for(let i=shots.length-1;i>=0;i--){let s=shots[i],ax=s.x,ay=s.y,dx=s.vx*dt,dy=s.vy*dt,wall=1;const w=world.width,h=world.height;if(dx>0)wall=Math.min(wall,(w-ax)/dx);if(dx<0)wall=Math.min(wall,-ax/dx);if(dy>0)wall=Math.min(wall,(h-ay)/dy);if(dy<0)wall=Math.min(wall,-ay/dy);let target=null,first=wall;for(const t of targets){if(!active(t))continue;let fx=ax-t.x,fy=ay-t.y,rr=(t.radius||18)+3,A=dx*dx+dy*dy,B=2*(fx*dx+fy*dy),C=fx*fx+fy*fy-rr*rr,D=B*B-4*A*C;let at=C<=0?0:A>0&&D>=0?(-B-Math.sqrt(D))/(2*A):Infinity;if(at>=0&&at<=first){first=at;target=t;}}if(target){if(hit(target,damageFor(target))&&isBoss(target))stored+=name==='Perseverance'?.25:rules.bonus;effects.push({x:ax+dx*first,y:ay+dy*first,r:18,time:.2});shots.splice(i,1);}else if(wall<1||ax+dx<=0||ax+dx>=w||ay+dy<=0||ay+dy>=h){stored=0;shots.splice(i,1);}else{s.x+=dx;s.y+=dy;}}
+ effects=effects.filter(e=>(e.time-=dt)>0);}
+ function status(){const p=world.player(),t=nearest(p.x,p.y);return {name,damage:damageFor(t),stored,cooldown,buff,clutchUsed,shots:shots.map(s=>({...s})),effects:effects.map(e=>({...e})),timers:Array.from(timers,([t,n])=>({elapsed:n,required:duration(t)})),canClutch:canClutch(),canSpecial:canSpecial(),canEarnCurrency:canEarnCurrency()};}
+ return {rules,reset,encounter,registerTarget,removeTarget,registerBullet,removeBullet,attack,tick,onHealthChange,onClutch,onSpecial,canClutch,canSpecial,canEarnCurrency,status,damageFor};
+}
+const virtues=createVirtueEngine({player:()=>player,hp:()=>hp,width:W,height:H});
 function renderShop(){
  const list=shopPages[shopPage],grid=$('virtueGrid');grid.replaceChildren();$('shopPageTitle').textContent=shopTitles[shopPage];$('shopCount').textContent=shopCounts[shopPage];grid.setAttribute('aria-labelledby','shopTab'+shopPage);
  for(let i=0;i<3;i++)$('shopTab'+i).setAttribute('aria-selected',String(i===shopPage));
@@ -133,17 +195,21 @@ $('evolve').onclick=()=>{resetPractice();modal='shop';$('menu').hidden=true;$('s
 $('closeShop').onclick=()=>{modal='';$('shopModal').hidden=true;$('menu').hidden=false;resizePractice();};
 practiceCanvas.addEventListener('pointerdown',e=>{if(screen!=='menu'||modal||practiceActive)return;let r=practiceCanvas.getBoundingClientRect(),t=practiceTransform();let x=((e.clientX-r.left)*practiceCanvas.width/r.width-t.x)/t.scale,y=((e.clientY-r.top)*practiceCanvas.height/r.height-t.y)/t.scale;if(Math.hypot(x-player.x,y-player.y)<=30){practiceActive=true;keys.clear();$('practiceHint').textContent=['up','left','down','right'].map(k=>keyLabel(binds[k])).join(' ')+' · move  /  '+keyLabel(binds.dodge)+' · dodge';}});
 
+function attackPointer(e,c){if(e.button!==0||!alive||paused||modal)return;const r=c.getBoundingClientRect();let x=(e.clientX-r.left)*c.width/r.width,y=(e.clientY-r.top)*c.height/r.height;if(c===practiceCanvas){const t=practiceTransform();x=(x-t.x)/t.scale;y=(y-t.y)/t.scale;}else{x=x/c.width*W;y=y/c.height*H;}if(x>=0&&x<=W&&y>=0&&y<=H)virtues.attack(x,y);}
+gameCanvas.addEventListener('pointerdown',e=>{if(screen==='game')attackPointer(e,gameCanvas);});
+practiceCanvas.addEventListener('pointerdown',e=>{if(screen==='menu'&&practiceActive&&!modal&&Math.hypot((e.clientX-practiceCanvas.getBoundingClientRect().left)*practiceCanvas.width/practiceCanvas.getBoundingClientRect().width-practiceTransform().x-player.x*practiceTransform().scale,(e.clientY-practiceCanvas.getBoundingClientRect().top)*practiceCanvas.height/practiceCanvas.getBoundingClientRect().height-practiceTransform().y-player.y*practiceTransform().scale)>30*practiceTransform().scale)attackPointer(e,practiceCanvas);});
 function resize(){const r=$('arenaWrap').getBoundingClientRect(), w=Math.min(r.width,r.height*1.25), h=w/1.25, d=Math.min(devicePixelRatio||1,2);if(!w||!h)return;gameCanvas.style.width=w+'px';gameCanvas.style.height=h+'px';gameCanvas.width=Math.max(1,Math.round(w*d));gameCanvas.height=Math.max(1,Math.round(h*d));}
 new ResizeObserver(resize).observe($('arenaWrap'));resize();
 function hearts(){const heart='M1 2 H6 V3 H8 V2 H13 V3 H15 V8 H14 V10 H12 V12 H10 V14 H8 V15 H7 V14 H5 V12 H3 V10 H1 V8 H0 V3 H1 Z';$('hearts').innerHTML=Array.from({length:5},(_,i)=>{const f=Math.max(0,Math.min(1,hp-i));return `<svg class="heart" viewBox="-1 0 17 17" aria-hidden="true"><defs><clipPath id="heartclip${i}"><path d="${heart}"/></clipPath><clipPath id="heartfill${i}"><rect x="0" y="0" width="${15*f}" height="16"/></clipPath></defs><path class="outline" d="${heart}"/><path class="empty" d="${heart}"/><g clip-path="url(#heartclip${i})"><g clip-path="url(#heartfill${i})"><path class="full" d="${heart}"/><path class="shade" d="M0 8 H3 V10 H5 V12 H7 V14 H9 V12 H11 V10 H13 V8 H15 V16 H0 Z"/><path class="shine" d="M2 4 H5 V5 H3 V7 H2 Z"/></g></g></svg>`}).join('');$('hearts').setAttribute('aria-label',`${hp} of 5 hearts`);$('healthText').textContent=`${hp} / 5 hearts`;}
-function damage(n=1){if(screen==='menu'){if(practiceActive&&!modal&&invuln<=0&&dodge.phase!=='dash'){stopPractice();return true;}return false;}if(paused||!alive||invuln>0||dodge.phase==='dash')return false;hp=Math.max(0,hp-n);invuln=.45;hearts();if(hp===0){alive=false;keys.clear();$('death').classList.add('show')}return true;}
-function healClutch(){if(alive&&clutch>=100&&hp<5){clutch=0;hp=Math.min(5,hp+.5);hearts();}}
+function damage(n=1){if(screen==='menu'){if(practiceActive&&!modal&&invuln<=0&&dodge.phase!=='dash'){stopPractice();return true;}return false;}if(paused||!alive||invuln>0||dodge.phase==='dash')return false;const oldHp=hp;hp=Math.max(0,hp-n);virtues.onHealthChange(hp-oldHp);invuln=.45;hearts();if(hp===0){alive=false;keys.clear();$('death').classList.add('show')}return true;}
+function heal(n){if(!alive||!Number.isFinite(n)||n<=0||hp>=5)return false;const old=hp;hp=Math.min(5,hp+n);virtues.onHealthChange(hp-old);hearts();return true;}
+function healClutch(){if(alive&&!paused&&clutch>=100&&hp<5&&virtues.onClutch()){clutch=0;heal(.5);}}
 // Future projectiles may call nearMiss once they pass close without colliding.
 // Unique ids ensure a single bullet cannot repeatedly generate clutch charge.
-function nearMiss(id){if(!alive||hp>=5||clutch>=100||nearSeen.has(id))return;nearSeen.add(id);clutch=Math.min(100,clutch+.35+(5-hp)*.85);}
+function nearMiss(id){if(!alive||!virtues.canClutch()||hp>=5||clutch>=100||nearSeen.has(id))return;nearSeen.add(id);clutch=Math.min(100,clutch+.35+(5-hp)*.85);}
 function checkNearBullet(b){const d=Math.hypot(b.x-player.x,b.y-player.y), r=b.radius??3;if(d>player.radius+r&&d<player.radius+r+24&&b.id!=null)nearMiss(b.id);}
 function setBoss(name='',fraction=0,sins=[]){$('bossName').textContent=name||'No active boss';$('bossName').classList.toggle('idle',!name);let pct=Math.max(0,Math.min(1,fraction))*100;$('bossFill').style.width=pct+'%';$('bossHealth').setAttribute('aria-valuenow',String(pct));$('bossSins').replaceChildren();if(!sins.length){let s=document.createElement('span');s.className='empty-sins';s.textContent='—';$('bossSins').append(s)}else sins.forEach(sin=>{let s=document.createElement('span');s.className='sin';s.textContent=sin;s.style.color=sinColors[sin]||'#c6cdd6';$('bossSins').append(s)});}
-function finishEncounter(){round++;$('round').textContent=String(round).padStart(2,'0');nearSeen.clear();setBoss();}
+function finishEncounter(){virtues.encounter();round++;$('round').textContent=String(round).padStart(2,'0');nearSeen.clear();setBoss();}
 function moveDir(){let x=Number(keys.has(binds.right))-Number(keys.has(binds.left)),y=Number(keys.has(binds.down))-Number(keys.has(binds.up)),m=Math.hypot(x,y);return m?{x:x/m,y:y/m,m:1}:{x:0,y:0,m:0};}
 function clampPlayer(){let r=player.radius;player.x=Math.max(r,Math.min(W-r,player.x));player.y=Math.max(r,Math.min(H-r,player.y));}
 function recharge(){dodge.phase='recharge';dodge.time=0;dodge.charge=0;dodge.anchor=null;dodge.used=0;player.radius=5;}
@@ -159,14 +225,15 @@ function update(dt){if(!alive)return;if(screen==='game')elapsed+=dt;invuln=Math.
  if(dodge.phase==='borrow'){dodge.used+=dt;dodge.charge=Math.max(0,1-dodge.used/3);if(dodge.used>=3){dodge.used=3;releaseDodge();}}
  if(dodge.phase==='debt'&&dodge.time>=dodge.used*.8)recharge();
  if(dodge.phase==='recharge'){let duration=style===0?5:style===1?6:5;dodge.charge=Math.min(1,dodge.time/duration);if(dodge.charge>=1){dodge.phase='ready';dodge.time=0;}}
- clampPlayer();}
+ clampPlayer();virtues.tick(dt);}
 function gauge(id,amount,state,mode=''){let e=$(id),v=Math.floor(Math.max(0,Math.min(100,amount))+1e-7);e.style.setProperty('--fill',v+'%');e.classList.toggle('ready',mode==='ready');e.classList.toggle('active',mode==='active');e.classList.toggle('debt',mode==='debt');e.querySelector('.gauge-value').textContent=v+'%';e.querySelector('.gauge-state').textContent=state;e.setAttribute('aria-valuenow',String(v));}
-function hud(){let sec=Math.floor(elapsed),min=Math.floor(sec/60);$('time').textContent=`${String(min).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;let phase=dodge.phase, state=phase==='ready'?'READY':phase==='anchor'?'RETURN':phase==='dash'?'DASH':phase==='thread'?'THREADING':phase==='borrow'?'BORROWING':phase==='debt'?'REPAYING':'RECHARGING';let mode=phase==='ready'?'ready':phase==='debt'?'debt':['dash','anchor','thread','borrow'].includes(phase)?'active':'';let value=dodge.charge*100;if(phase==='anchor')value=100*Math.max(0,1-dodge.time/3);if(phase==='debt')value=100*Math.max(0,1-dodge.time/Math.max(.001,dodge.used*.8));gauge('dodgeL',value,state,mode);gauge('dodgeR',value,state,mode);gauge('clutch',clutch,clutch>=100?'READY':'CHARGING',clutch>=100?'ready':'');}
+function hud(){let sec=Math.floor(elapsed),min=Math.floor(sec/60);$('time').textContent=`${String(min).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;let phase=dodge.phase, state=phase==='ready'?'READY':phase==='anchor'?'RETURN':phase==='dash'?'DASH':phase==='thread'?'THREADING':phase==='borrow'?'BORROWING':phase==='debt'?'REPAYING':'RECHARGING';let mode=phase==='ready'?'ready':phase==='debt'?'debt':['dash','anchor','thread','borrow'].includes(phase)?'active':'';let value=dodge.charge*100;if(phase==='anchor')value=100*Math.max(0,1-dodge.time/3);if(phase==='debt')value=100*Math.max(0,1-dodge.time/Math.max(.001,dodge.used*.8));gauge('dodgeL',value,state,mode);gauge('dodgeR',value,state,mode);gauge('clutch',virtues.canClutch()?clutch:0,!virtues.canClutch()?'DISABLED':clutch>=100?'READY':'CHARGING',virtues.canClutch()&&clutch>=100?'ready':'');const v=virtues.status();$('attackName').textContent=v.name;$('attackValue').textContent=(v.name==='Mercy'||v.name==='Sacrifice')?(v.timers.length?Math.max(...v.timers.map(t=>Math.min(100,100*t.elapsed/t.required))).toFixed(0)+'% survival':'Survival timer'):v.damage.toFixed(2)+' DMG';$('attackReady').textContent=v.cooldown>0?v.cooldown.toFixed(2)+'s':'READY · click to attack';}
 function draw(){if(screen==='menu'){let t=practiceTransform();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#10151e';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(t.scale,0,0,t.scale,t.x,t.y);}else{ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);ctx.fillStyle='#121721';ctx.fillRect(0,0,W,H);}
  // Low contrast floor marks preserve projectile readability when enemies are added.
  if(screen==='game'){ctx.strokeStyle='#ffffff07';ctx.lineWidth=1;ctx.beginPath();for(let x=50;x<W;x+=50){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=50;y<H;y+=50){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke();}
  if(dodge.anchor){let a=dodge.anchor;ctx.strokeStyle='#b9a1ff80';ctx.lineWidth=2;ctx.setLineDash([5,6]);ctx.beginPath();ctx.arc(a.x,a.y,14,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#b9a1ff55';ctx.fillRect(a.x-3,a.y-3,6,6);}
  if(dodge.phase==='borrow'||dodge.phase==='debt'){let debt=dodge.phase==='debt';ctx.fillStyle=debt?'#ff9a3a0f':'#54aaff15';ctx.strokeStyle=debt?'#ff9a3a':'#54aaff';ctx.lineWidth=2;ctx.setLineDash([7,7]);ctx.beginPath();ctx.arc(player.x,player.y,130,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.setLineDash([]);}
+ const vs=virtues.status();for(const s of vs.shots){ctx.beginPath();ctx.arc(s.x,s.y,3,0,Math.PI*2);ctx.fillStyle='#b8f4ff';ctx.fill();}for(const e of vs.effects){ctx.globalAlpha=Math.min(1,e.time*4);ctx.strokeStyle='#a1ffca';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.stroke();}ctx.globalAlpha=1;
  if(!alive)return;ctx.save();ctx.translate(player.x,player.y);ctx.rotate(facing+Math.PI/2);if(invuln>0&&Math.floor(invuln*24)%2)ctx.globalAlpha=.35;ctx.shadowColor='#64d9ff';ctx.shadowBlur=12;ctx.fillStyle='#e5f6ff';ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(10,12);ctx.lineTo(0,7);ctx.lineTo(-10,12);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#5dc8ef';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(4,5);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();ctx.restore();
  ctx.beginPath();ctx.arc(player.x,player.y,player.radius,0,Math.PI*2);ctx.fillStyle=dodge.phase==='thread'?'#65ff9c':'#ffffff';ctx.fill();ctx.strokeStyle='#122436';ctx.lineWidth=1.5;ctx.stroke();}
 function loop(now){let dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;canvas=screen==='menu'?practiceCanvas:gameCanvas;ctx=canvas.getContext('2d');if(screen==='game'&&!paused||screen==='menu'&&practiceActive&&!modal)update(dt);draw();if(screen==='game')hud();requestAnimationFrame(loop);}
@@ -174,10 +241,10 @@ window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(modal==='adju
  if(k===binds.pause&&!e.repeat){e.preventDefault();if(modal==='adjust')closeAdjust();else if(modal==='shop')$('closeShop').click();else if(modal==='pause')resumeGame();else if(screen==='game')pauseGame();else if(practiceActive)resetPractice();return;}
  if(modal||screen==='menu'&&!practiceActive||paused)return;if(Object.values(binds).includes(k)||['1','2','3','h','j','r'].includes(k))e.preventDefault();keys.add(k);if(e.repeat)return;if(k===binds.dodge)startDodge();else if(k===binds.clutch){if(screen==='game')healClutch();}else if(!Object.values(binds).includes(k)){if(['1','2','3'].includes(k))selectStyle(Number(k)-1);if(k==='h')damage();if(k==='j'&&screen==='game')nearMiss(Symbol());if(k==='r'){if(screen==='game')reset();else resetPractice();}}});
 window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();keys.delete(k);if(k===binds.dodge&&!paused&&!modal)releaseDodge();});window.addEventListener('blur',()=>{keys.clear();if(!paused&&!modal)releaseDodge();});
-function reset(){keys.clear();hp=5;clutch=0;round=1;elapsed=0;alive=true;invuln=0;nearSeen.clear();player.x=W/2;player.y=H/2;player.radius=5;facing=-Math.PI/2;dodge={phase:'ready',time:0,charge:1,anchor:null,dx:0,dy:0,used:0};$('round').textContent='01';$('death').classList.remove('show');setBoss();hearts();hud();last=performance.now();}
+function reset(){virtues.reset(equippedMain);keys.clear();hp=5;clutch=0;round=1;elapsed=0;alive=true;invuln=0;nearSeen.clear();player.x=W/2;player.y=H/2;player.radius=5;facing=-Math.PI/2;dodge={phase:'ready',time:0,charge:1,anchor:null,dx:0,dy:0,used:0};$('round').textContent='01';$('death').classList.remove('show');setBoss();hearts();hud();last=performance.now();}
 $('restart').addEventListener('click',reset);
 // Integration surface for subsequent enemy/boss implementation. No enemies are spawned here.
-window.arenaPrototype={damage,nearMiss,checkNearBullet,finishEncounter,setBoss,timeScaleAt,reset,get player(){return {...player}},get state(){return {screen,paused,practiceActive,hp,clutch,round,elapsed,style:styles[style],dodge:dodge.phase,charge:dodge.charge,mainAttack:equippedMain}}};
+window.arenaPrototype={damage,heal,nearMiss,checkNearBullet,finishEncounter,setBoss,timeScaleAt,reset,virtues,get player(){return {...player}},get state(){return {screen,paused,practiceActive,hp,clutch,round,elapsed,style:styles[style],dodge:dodge.phase,charge:dodge.charge,mainAttack:equippedMain,attack:virtues.status()}}};
 syncKeys();showMenu();hearts();setBoss();hud();requestAnimationFrame(loop);
 </script>
 </body></html>

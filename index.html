@@ -23,6 +23,7 @@
 @media(max-width:600px) and (min-height:521px){#shopModal{--shop-pad:7px;--shop-gap:4px}.shop-catalog,.shop-detail{gap:8px}.shop-head h2{font-size:16px}.shop-back{padding:4px 5px;font-size:9px}.card-name{font-size:8px}.card-pair{font-size:7px}.card-state{font-size:6px;letter-spacing:0}.card-mark{width:12px}.detail-copy{font-size:11px}.detail-title{font-size:18px}.detail-pair{font-size:10px}.shop-section{flex-wrap:wrap}.shop-count{font-size:8px}}
 
 .attack-status .boss-name{font-size:clamp(10px,1.5vw,18px)}.attack-status .health-caption{font-size:clamp(8px,1vw,12px)}
+.special-button{display:grid;gap:4px;width:100%;padding:6px;border:1px solid #687a88;border-radius:5px;background:#18222c;color:#eef6ff;text-align:left;cursor:pointer;overflow-wrap:anywhere}.special-button strong{font-size:clamp(10px,1.5vw,19px)}.special-button span{color:#e8cd82;font-size:clamp(10px,1.6vw,20px);letter-spacing:.08em}.special-button small{color:#aab6c3;font-size:clamp(7px,.8vw,11px)}.special-button:disabled{opacity:.45;cursor:default}.special-status .health-caption{font-size:clamp(7px,.8vw,11px);line-height:1.2;min-height:1.2em}.detail-loadout strong{margin-bottom:4px}@media(max-height:520px){.top{gap:clamp(5px,1.8vh,12px)}.label{margin-bottom:3px}.health-caption{margin-top:3px}.special-button{gap:2px;padding:4px}.detail-loadout strong{margin-bottom:1px}.detail-copy{font-size:clamp(9px,1.25vw,15px)}}
 </style>
 </head>
 <body>
@@ -35,19 +36,19 @@
   <div class="top">
     <section><div class="label">Health</div><div class="hearts" id="hearts" role="img" aria-label="5 of 5 hearts"></div><div class="health-caption" id="healthText">5 / 5 hearts</div></section>
     <section><div class="label">Time</div><div class="metric" id="time">00:00</div></section>
-    <section><div class="label">Round</div><div class="metric round-num" id="round">01</div></section><section class="attack-status"><div class="label">Main attack</div><div class="boss-name" id="attackName">Simplicity</div><div class="health-caption" id="attackValue">1 DMG</div><div class="health-caption" id="attackReady">READY · click to attack</div></section>
+    <section><div class="label">Round</div><div class="metric round-num" id="round">01</div></section><section class="attack-status"><div class="label">Main attack</div><div class="boss-name" id="attackName">Simplicity</div><div class="health-caption" id="attackValue">1 DMG</div><div class="health-caption" id="attackReady">READY · LMB</div></section>
   </div>
   <div><div class="bottom-left">
     <div class="gauge-group"><div class="gauge-title">DODGE</div><div class="gauge ready" id="dodgeL" role="meter" aria-label="Dodge charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="liquid"></div><div class="gauge-text"><span class="gauge-value">100%</span><span class="gauge-state">READY</span></div></div><div class="gauge-hint"><strong class="dodge-key">SPACE</strong><br><span class="style-name">Reversal</span></div></div>
     <div class="gauge-group"><div class="gauge-title">CLUTCH</div><div class="gauge clutch" id="clutch" role="meter" aria-label="Clutch charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="liquid"></div><div class="gauge-text"><span class="gauge-value">0%</span><span class="gauge-state">CHARGING</span></div></div><div class="gauge-hint"><strong id="clutchKey">E</strong><br>+½ heart</div></div>
-  </div><div class="style-hint"><span id="movementHint">WASD · move</span><br>1 / 2 / 3 · dodge style</div></div>
+  </div><div class="style-hint"><span id="movementHint">WASD · move</span><br>LMB · attack / RMB · dodge</div></div>
 </aside>
 <div class="arena-wrap" id="arenaWrap"><canvas id="arena" aria-label="Fixed 1000 by 800 game arena with player ship"></canvas></div>
 <aside class="hud" aria-label="Boss information and duplicate dodge indicator">
   <div class="top">
     <section><div class="label">Boss name</div><div class="boss-name idle" id="bossName">No active boss</div></section>
     <section><div class="label">Boss health</div><div class="boss-health" id="bossHealth" role="progressbar" aria-label="Boss health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bossFill"></div></div></section>
-    <section><div class="label">Boss's sins</div><div class="boss-sins" id="bossSins"><span class="empty-sins">—</span></div></section>
+    <section><div class="label">Boss's sins</div><div class="boss-sins" id="bossSins"><span class="empty-sins">—</span></div></section><section class="special-status"><div class="label">Special virtue</div><button id="specialButton" type="button" class="special-button"><strong id="specialName">Humility</strong><span id="specialPips">◆ ◆ ◆</span><small id="specialKey">SPACE</small></button><div id="specialNotice" class="health-caption"></div></section>
   </div>
   <div class="bottom-right"><div class="gauge-group"><div class="gauge-title">DODGE</div><div class="gauge ready" id="dodgeR" role="meter" aria-label="Dodge charge duplicate" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="liquid"></div><div class="gauge-text"><span class="gauge-value">100%</span><span class="gauge-state">READY</span></div></div><div class="gauge-hint"><strong class="dodge-key">SPACE</strong><br><span class="style-name">Reversal</span></div></div></div>
 </aside>
@@ -64,7 +65,7 @@
  </section>
  <aside class="shop-detail" aria-label="Selected virtue details">
   <div class="detail-top" aria-live="polite"><div class="eyebrow">VIRTUE DETAILS</div><div class="detail-type" id="detailType"></div><h3 class="detail-title" id="detailTitle"></h3><div class="detail-pair" id="detailPair"></div><div class="detail-line"></div><p class="detail-copy" id="detailCopy"></p></div>
-  <div class="detail-footer"><div class="detail-line"></div><div class="detail-loadout">Equipped main attack<strong id="equippedMain"></strong></div><button class="action equip-btn" id="equipVirtue">Equip</button><p class="shop-footnote" id="shopNote"></p></div>
+  <div class="detail-footer"><div class="detail-line"></div><div class="detail-loadout">Equipped main attack<strong id="equippedMain"></strong>Equipped special<strong id="equippedSpecial"></strong></div><button class="action equip-btn" id="equipVirtue">Equip</button><p class="shop-footnote" id="shopNote"></p></div>
  </aside>
 </main>
 <script>
@@ -78,13 +79,13 @@ let dodge={phase:'ready',time:0,charge:1,anchor:null,dx:0,dy:0,used:0};
 const sinColors={Pride:'#eab308',Wrath:'#ef4444',Greed:'#22c55e',Lust:'#ec4899',Envy:'#14b8a6',Gluttony:'#f97316',Sloth:'#a78bfa'};
 let nearSeen=new Set();
 let screen='menu',paused=false,practiceActive=false,modal='',capture=null,adjustFrom='menu';
-const defaults={up:'w',left:'a',down:'s',right:'d',dodge:' ',clutch:'e',pause:'escape'};
-const bindNames={up:'Up',left:'Left',down:'Down',right:'Right',dodge:'Dodge',clutch:'Clutch',pause:'Pause'};
+const defaults={up:'w',left:'a',down:'s',right:'d',special:' ',clutch:'e',pause:'escape'};
+const bindNames={up:'Up',left:'Left',down:'Down',right:'Right',special:'Special',clutch:'Clutch',pause:'Pause'};
 let binds={...defaults},preferredStyle=0;
-try{let saved=JSON.parse(localStorage.getItem('sevenfold-settings')||'null');if(saved){let b=saved.binds;if(b&&Object.keys(defaults).every(k=>typeof b[k]==='string'&&b[k])&&new Set(Object.values(b)).size===7)binds={...defaults,...b};if([0,1,2].includes(saved.style))preferredStyle=saved.style;}}catch{}
+try{let saved=JSON.parse(localStorage.getItem('sevenfold-settings')||'null');if(saved){let b=saved.binds;if(b){let next={...defaults};for(const k of Object.keys(defaults))if(typeof b[k]==='string'&&b[k])next[k]=b[k];if(new Set(Object.values(next)).size===Object.keys(defaults).length)binds=next;}if([0,1,2].includes(saved.style))preferredStyle=saved.style;}}catch{}
 function saveSettings(){try{localStorage.setItem('sevenfold-settings',JSON.stringify({binds,style:preferredStyle}));}catch{}}
 function keyLabel(k){return k===' '?'SPACE':k==='escape'?'ESC':k.startsWith('arrow')?{arrowup:'↑',arrowdown:'↓',arrowleft:'←',arrowright:'→'}[k]:k.toUpperCase();}
-function syncKeys(){document.querySelectorAll('.dodge-key').forEach(e=>e.textContent=keyLabel(binds.dodge));$('clutchKey').textContent=keyLabel(binds.clutch);$('movementHint').textContent=['up','left','down','right'].map(k=>keyLabel(binds[k])).join(' ')+' · move';}
+function syncKeys(){document.querySelectorAll('.dodge-key').forEach(e=>e.textContent='RMB');$('specialKey').textContent=keyLabel(binds.special);$('clutchKey').textContent=keyLabel(binds.clutch);$('movementHint').textContent=['up','left','down','right'].map(k=>keyLabel(binds[k])).join(' ')+' · move';}
 function resizePractice(){let r=$('practiceWrap').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(r.width&&r.height){practiceCanvas.width=Math.round(r.width*d);practiceCanvas.height=Math.round(r.height*d);}}
 new ResizeObserver(resizePractice).observe($('practiceWrap'));resizePractice();
 function practiceTransform(){let scale=Math.min(practiceCanvas.width/W,practiceCanvas.height/H);return {scale,x:(practiceCanvas.width-W*scale)/2,y:(practiceCanvas.height-H*scale)/2};}
@@ -94,10 +95,10 @@ function showMenu(){screen='menu';paused=false;modal='';capture=null;$('game').h
 function beginGame(){screen='game';paused=false;modal='';practiceActive=false;$('menu').hidden=true;$('game').hidden=false;reset();selectStyle(preferredStyle);resize();}
 function pauseGame(){if(screen!=='game'||!alive)return;paused=true;keys.clear();modal='pause';$('pause').hidden=false;}
 function resumeGame(){paused=false;modal='';$('pause').hidden=true;keys.clear();releaseDodge();last=performance.now();}
-function renderBindings(){let root=$('bindings');root.replaceChildren();for(let k of Object.keys(defaults)){let row=document.createElement('div');row.className='bind-row';let label=document.createElement('span');label.textContent=bindNames[k];let btn=document.createElement('button');btn.className='bind'+(capture===k?' listening':'');btn.textContent=capture===k?'Press…':keyLabel(binds[k]);btn.onclick=()=>{capture=k;$('bindNotice').textContent='Press a new key for '+bindNames[k]+'.';renderBindings();};row.append(label,btn);root.append(row);}}
+function renderBindings(){let root=$('bindings');root.replaceChildren();for(const [label,value] of [['Main attack','LMB'],['Dodge','RMB']]){const row=document.createElement('div');row.className='bind-row';const a=document.createElement('span'),b=document.createElement('span');a.textContent=label;b.textContent=value;row.append(a,b);root.append(row);}for(let k of Object.keys(defaults)){let row=document.createElement('div');row.className='bind-row';let label=document.createElement('span');label.textContent=bindNames[k];let btn=document.createElement('button');btn.className='bind'+(capture===k?' listening':'');btn.textContent=capture===k?'Press…':keyLabel(binds[k]);btn.onclick=()=>{capture=k;$('bindNotice').textContent='Press a new key for '+bindNames[k]+'.';renderBindings();};row.append(label,btn);root.append(row);}}
 function openAdjust(from){adjustFrom=from;modal='adjust';capture=null;keys.clear();if(from==='menu')resetPractice();$('pause').hidden=true;$('adjustModal').hidden=false;$('styleSelect').value=preferredStyle;$('bindNotice').textContent='';renderBindings();}
 function closeAdjust(){capture=null;$('adjustModal').hidden=true;if(adjustFrom==='pause'){modal='pause';$('pause').hidden=false;}else modal='';}
-$('ascend').onclick=beginGame;$('resume').onclick=resumeGame;$('quit').onclick=showMenu;$('adjust').onclick=()=>openAdjust('menu');$('pauseAdjust').onclick=()=>openAdjust('pause');$('closeAdjust').onclick=closeAdjust;$('defaults').onclick=()=>{binds={...defaults};capture=null;syncKeys();saveSettings();renderBindings();$('bindNotice').textContent='Default keybinds restored.';};
+$('ascend').onclick=beginGame;$('resume').onclick=resumeGame;$('quit').onclick=()=>{completeVirtue();showMenu();};$('adjust').onclick=()=>openAdjust('menu');$('pauseAdjust').onclick=()=>openAdjust('pause');$('closeAdjust').onclick=closeAdjust;$('defaults').onclick=()=>{binds={...defaults};capture=null;syncKeys();saveSettings();renderBindings();$('bindNotice').textContent='Default keybinds restored.';};
 $('styleSelect').onchange=e=>{preferredStyle=Number(e.target.value);saveSettings();if(screen==='menu')selectStyle(preferredStyle);};
 // Virtue catalog. All starters are owned. No currency or unapproved mechanics yet.
 const starters=[
@@ -115,11 +116,17 @@ const evolved=[
  ['Altruism','Charity','Purity'],['Benevolence','Charity','Kindness'],['Stewardship','Charity','Temperance'],['Service','Charity','Diligence'],
  ['Grace','Purity','Kindness'],['Restraint','Purity','Temperance'],['Integrity','Purity','Diligence'],['Nurture','Kindness','Diligence']
 ].map(([name,a,b])=>({name,a,b,desc:virtueDescriptions[name],owned:false,type:'evolved'})).sort((a,b)=>virtueOrder.indexOf(a.name)-virtueOrder.indexOf(b.name));
-const specials=['Humility','Patience','Charity','Purity','Kindness','Temperance','Diligence'].map(name=>({name,desc:'Special attack mechanics not designed yet.',owned:false,type:'special'}));
-specials.push({name:'???',desc:'???',owned:false,type:'mystery'});
+const specialDescriptions={"Humility":"Only when your health percentage is lower than the enemy's. Average both percentages; your hearts round down, their health stays exact. Double damage against Pride.","Patience":"Stores hearts lost for a powerful blast. Passively accelerates time-based main attacks. Double damage against Wrath.","Charity":"Prepare a reflection of your next health loss against a nearby enemy, as a percentage of their maximum health. Double damage against Greed.","Purity":"Main damage multiplier equals your remaining hearts. Heal one heart per use. The passive ends after the third use. Opposes Lust.","Kindness":"Temporarily reflects projectiles at their original speed and reversed trajectory. Only their original shooter can take damage. Double damage against Envy.","Temperance":"Fills Clutch. While Clutch is full, you and hostile projectiles move at half speed. Opposes Gluttony.","Diligence":"Activate a powerful aimed attack that grows on successful hits. Each miss spends one use and resets its damage. Double damage against Sloth."};
+const primaryVirtues=Object.keys(specialDescriptions);
+const specials=primaryVirtues.map(name=>({name,desc:specialDescriptions[name],owned:true,type:'special'}));
+let completedVirtues=new Set();try{completedVirtues=new Set(JSON.parse(localStorage.getItem('sevenfold-completed-virtues')||'[]').filter(n=>primaryVirtues.includes(n)));}catch{}
+function refreshFreedom(){specials[7]=completedVirtues.size===7?{name:'Freedom',desc:'You are no longer bound to a single virtue - a sinless God',owned:true,type:'special'}:{name:'???',desc:'???',owned:false,type:'mystery'};}
+refreshFreedom();
+const isEquipped=v=>v.name===(v.type==='special'?equippedSpecial:equippedMain);
 const shopPages=[starters,evolved,specials],shopTitles=['Starter attacks','Evolved attacks','Special attacks'],shopCounts=['5 owned','16 locked','7 + 1 unknown'];
 const virtueColors={Humility:'#d4af37',Patience:'#ef8290',Charity:'#55d992',Purity:'#e5a0d1',Kindness:'#61d4d0',Temperance:'#f3ae72',Diligence:'#aa9bf5'};
-let equippedMain='Simplicity',shopPage=0,shopSelection=0;
+let equippedMain='Simplicity',equippedSpecial='Humility',shopPage=0,shopSelection=0;
+try{const v=localStorage.getItem('sevenfold-special-virtue');if(specials.some(x=>x.owned&&x.name===v))equippedSpecial=v;}catch{}
 try{const v=localStorage.getItem('sevenfold-main-virtue');if(starters.some(x=>x.name===v))equippedMain=v;}catch{}
 function createVirtueEngine(world) {
  const rules={damage:1,bonus:1,normalCooldown:.5,resolveCooldown:.75,aimCooldown:.4,closeRange:150,resolveRadius:95,nearRange:45,farRange:110,devotionRange:200,buffDuration:5,shotSpeed:850,mercy:{standard:4,strong:8,miniboss:30,boss:60}};
@@ -140,9 +147,9 @@ function createVirtueEngine(world) {
  function registerBullet(b){if(!b||!Number.isFinite(b.x)||!Number.isFinite(b.y))throw Error('Bullet requires x and y');bullets.add(b);return b;}
  function removeBullet(b){bullets.delete(b);}
  function destroyBullet(b){if(typeof b.onDestroy==='function')b.onDestroy();b.destroyed=true;bullets.delete(b);}
- function hit(t,amount){if(!active(t))return false;if(typeof t.onDamage==='function')t.onDamage(amount,name);else if(Number.isFinite(t.hp)){t.hp=Math.max(0,t.hp-amount);if(t.hp===0){t.virtueDefeated=true;if(typeof t.onDefeat==='function')t.onDefeat(name);}}else return false;return true;}
+ function hit(t,amount,source=name){if(!active(t))return false;if(typeof t.onDamage==='function')t.onDamage(amount,source);else if(Number.isFinite(t.hp)){t.hp=Math.max(0,t.hp-amount);if(t.hp===0){t.virtueDefeated=true;if(typeof t.onDefeat==='function')t.onDefeat(source);}}else return false;return true;}
  function defeat(t){if(!active(t))return;t.virtueDefeated=true;if(Number.isFinite(t.hp))t.hp=0;if(typeof t.onDefeat==='function')t.onDefeat(name);}
- function damageFor(t=null){let b=base(),p=world.player(),hp=world.hp(),bonus=rules.bonus;switch(name){
+ function rawDamageFor(t=null){let b=base(),p=world.player(),hp=world.hp(),bonus=rules.bonus;switch(name){
  case 'Discipline':case 'Restraint':case 'Perseverance':case 'Service':case 'Modesty':case 'Composure':case 'Stewardship':case 'Devotion':case 'Benevolence':case 'Magnanimity':return Math.max(b,b+stored);
  case 'Forbearance':return b+Math.max(0,5-hp)*bonus;
  case 'Integrity':case 'Nurture':return b+(buff>0?bonus:0);
@@ -150,6 +157,7 @@ function createVirtueEngine(world) {
  case 'Grace':return b+(hp===1&&!clutchUsed?bonus:0);
  case 'Altruism':return b;
  default:return b;}}
+ function damageFor(t=null){return rawDamageFor(t)*(world.special?.()?.purity()||1);}
  function onHealthChange(delta){if(delta<0){if(name==='Integrity')buff=rules.buffDuration;if(name==='Magnanimity')stored=Math.max(0,stored+delta*rules.bonus);if(name==='Stewardship')stored=0;}if(delta>0){if(name==='Nurture')buff=rules.buffDuration;if(name==='Benevolence'||name==='Magnanimity')stored+=delta*rules.bonus;}}
  function canClutch(){return name!=='Sacrifice';}
  function onClutch(){if(!canClutch())return false;clutchUsed=true;if(name==='Stewardship')stored=0;return true;}
@@ -157,9 +165,9 @@ function createVirtueEngine(world) {
  function onSpecial(){if(!canSpecial())return false;if(name==='Stewardship')stored=0;return true;}
  function canEarnCurrency(){return name!=='Altruism';}
  function duration(t){return (rules.mercy[t.kind]||rules.mercy.standard)*(name==='Sacrifice'?.5:1);}
- function attack(x,y){if(cooldown>0)return false;const p=world.player(),target=nearest(x,y),aimed=name==='Perseverance'||name==='Service';cooldown=aimed?rules.aimCooldown:name==='Resolve'?rules.resolveCooldown:rules.normalCooldown;
+ function attack(x,y){if(cooldown>0)return false;const p=world.player(),target=nearest(x,y),specialAim=!!world.special?.()?.aimed(),aimed=specialAim||name==='Perseverance'||name==='Service';cooldown=aimed?rules.aimCooldown:name==='Resolve'?rules.resolveCooldown:rules.normalCooldown;
  if(timed())for(const t of targets)timers.set(t,0);
- if(aimed){let a=Math.atan2(y-p.y,x-p.x);shots.push({x:p.x,y:p.y,vx:Math.cos(a)*rules.shotSpeed,vy:Math.sin(a)*rules.shotSpeed});}
+ if(aimed){let a=Math.atan2(y-p.y,x-p.x);shots.push({x:p.x,y:p.y,vx:Math.cos(a)*rules.shotSpeed,vy:Math.sin(a)*rules.shotSpeed,special:specialAim});}
  else{if(target&&(name!=='Gentleness'||dist(p,target)<=rules.closeRange)){hit(target,damageFor(target));effects.push({x:target.x,y:target.y,r:24,time:.25});}
  if(name==='Resolve'){for(const b of bullets)if(hostile(b)&&dist(p,b)<=rules.resolveRadius)destroyBullet(b);effects.push({x:p.x,y:p.y,r:rules.resolveRadius,time:.3});}
  else if(!target)effects.push({x:p.x,y:p.y,r:name==='Gentleness'?rules.closeRange:22,time:.2});
@@ -167,84 +175,133 @@ function createVirtueEngine(world) {
  if(name==='Restraint')stored=Math.max(0,stored-1);
  if(name==='Modesty'||name==='Composure')stored=0;}
  return true;}
- function tick(dt){cooldown=Math.max(0,cooldown-dt);buff=Math.max(0,buff-dt);const p=world.player();for(const t of targets)if(!active(t))removeTarget(t);for(const b of bullets)if(!hostile(b))bullets.delete(b);
- if(name==='Discipline')stored+=.5*dt;
- if(name==='Restraint'||name==='Stewardship')stored+=rules.bonus*dt;
- if(name==='Modesty'||name==='Composure'){let d=Infinity;for(const b of bullets)d=Math.min(d,Math.max(0,dist(p,b)-(b.radius||0)-p.radius));if(bullets.size&&(name==='Modesty'?d>=rules.farRange:d<=rules.nearRange))stored+=rules.bonus*dt;}
- if(name==='Devotion'){let t=nearest(p.x,p.y,living().filter(isBoss));if(t&&dist(p,t)<=rules.devotionRange)stored+=rules.bonus*dt;else stored=0;}
- if(timed())for(const t of targets){let n=(timers.get(t)||0)+dt;timers.set(t,n);if(n>=duration(t)){defeat(t);removeTarget(t);}}
+ function tick(dt){cooldown=Math.max(0,cooldown-dt);buff=Math.max(0,buff-dt);const growthDt=dt*(world.special?.()?.pace()||1);const p=world.player();for(const t of targets)if(!active(t))removeTarget(t);for(const b of bullets)if(!hostile(b))bullets.delete(b);
+ if(name==='Discipline')stored+=.5*growthDt;
+ if(name==='Restraint'||name==='Stewardship')stored+=rules.bonus*growthDt;
+ if(name==='Modesty'||name==='Composure'){let d=Infinity;for(const b of bullets)d=Math.min(d,Math.max(0,dist(p,b)-(b.radius||0)-p.radius));if(bullets.size&&(name==='Modesty'?d>=rules.farRange:d<=rules.nearRange))stored+=rules.bonus*growthDt;}
+ if(name==='Devotion'){let t=nearest(p.x,p.y,living().filter(isBoss));if(t&&dist(p,t)<=rules.devotionRange)stored+=rules.bonus*growthDt;else stored=0;}
+ if(timed())for(const t of targets){let n=(timers.get(t)||0)+growthDt;timers.set(t,n);if(n>=duration(t)){defeat(t);removeTarget(t);}}
  // Swept circle intersection, using the earliest collision before reaching an arena wall.
- for(let i=shots.length-1;i>=0;i--){let s=shots[i],ax=s.x,ay=s.y,dx=s.vx*dt,dy=s.vy*dt,wall=1;const w=world.width,h=world.height;if(dx>0)wall=Math.min(wall,(w-ax)/dx);if(dx<0)wall=Math.min(wall,-ax/dx);if(dy>0)wall=Math.min(wall,(h-ay)/dy);if(dy<0)wall=Math.min(wall,-ay/dy);let target=null,first=wall;for(const t of targets){if(!active(t))continue;let fx=ax-t.x,fy=ay-t.y,rr=(t.radius||18)+3,A=dx*dx+dy*dy,B=2*(fx*dx+fy*dy),C=fx*fx+fy*fy-rr*rr,D=B*B-4*A*C;let at=C<=0?0:A>0&&D>=0?(-B-Math.sqrt(D))/(2*A):Infinity;if(at>=0&&at<=first){first=at;target=t;}}if(target){if(hit(target,damageFor(target))&&isBoss(target))stored+=name==='Perseverance'?.25:rules.bonus;effects.push({x:ax+dx*first,y:ay+dy*first,r:18,time:.2});shots.splice(i,1);}else if(wall<1||ax+dx<=0||ax+dx>=w||ay+dy<=0||ay+dy>=h){stored=0;shots.splice(i,1);}else{s.x+=dx;s.y+=dy;}}
+ for(let i=shots.length-1;i>=0;i--){let s=shots[i],ax=s.x,ay=s.y,dx=s.vx*dt,dy=s.vy*dt,wall=1;const w=world.width,h=world.height;if(dx>0)wall=Math.min(wall,(w-ax)/dx);if(dx<0)wall=Math.min(wall,-ax/dx);if(dy>0)wall=Math.min(wall,(h-ay)/dy);if(dy<0)wall=Math.min(wall,-ay/dy);let target=null,first=wall;for(const t of targets){if(!active(t))continue;let fx=ax-t.x,fy=ay-t.y,rr=(t.radius||18)+3,A=dx*dx+dy*dy,B=2*(fx*dx+fy*dy),C=fx*fx+fy*fy-rr*rr,D=B*B-4*A*C;let at=C<=0?0:A>0&&D>=0?(-B-Math.sqrt(D))/(2*A):Infinity;if(at>=0&&at<=first){first=at;target=t;}}if(target){if(s.special){world.special?.()?.aimedHit(target);}else if(hit(target,damageFor(target))&&isBoss(target))stored+=name==='Perseverance'?.25:rules.bonus;effects.push({x:ax+dx*first,y:ay+dy*first,r:18,time:.2});shots.splice(i,1);}else if(wall<1||ax+dx<=0||ax+dx>=w||ay+dy<=0||ay+dy>=h){if(s.special)world.special?.()?.miss();else stored=0;shots.splice(i,1);}else{s.x+=dx;s.y+=dy;}}
  effects=effects.filter(e=>(e.time-=dt)>0);}
  function status(){const p=world.player(),t=nearest(p.x,p.y);return {name,damage:damageFor(t),stored,cooldown,buff,clutchUsed,shots:shots.map(s=>({...s})),effects:effects.map(e=>({...e})),timers:Array.from(timers,([t,n])=>({elapsed:n,required:duration(t)})),canClutch:canClutch(),canSpecial:canSpecial(),canEarnCurrency:canEarnCurrency()};}
- return {rules,reset,encounter,registerTarget,removeTarget,registerBullet,removeBullet,attack,tick,onHealthChange,onClutch,onSpecial,canClutch,canSpecial,canEarnCurrency,status,damageFor};
+ return {rules,reset,encounter,registerTarget,removeTarget,registerBullet,removeBullet,destroyBullet,hit,targets:living,bullets:()=>Array.from(bullets).filter(hostile),attack,tick,onHealthChange,onClutch,onSpecial,canClutch,canSpecial,canEarnCurrency,status,damageFor};
 }
-const virtues=createVirtueEngine({player:()=>player,hp:()=>hp,width:W,height:H});
+function createSpecialEngine(world){
+ const names=['Humility','Patience','Charity','Purity','Kindness','Temperance','Diligence'],opposing={Humility:'Pride',Patience:'Wrath',Charity:'Greed',Purity:'Lust',Kindness:'Envy',Temperance:'Gluttony',Diligence:'Sloth'};
+ const rules={patienceDamage:1,patiencePace:1.1,charityRange:150,mirrorDuration:5,mirrorRadius:38,diligenceBase:1,diligenceGain:1};
+ let equipped='Humility',name='Humility',uses=3,stored=0,armed=0,mirror=0,diligence=false,combo=0,returned=[],notice='',noticeTime=0;
+ const enabled=()=>world.canSpecial();
+ const active=n=>enabled()&&name===n;
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const alive=t=>t&&t.alive!==false&&!t.dead&&!t.virtueDefeated&&Number.isFinite(t.hp)&&t.hp>0;
+ const living=()=>world.targets().filter(alive);
+ const nearest=(x,y,arr=living())=>arr.reduce((a,t)=>!a||Math.hypot(x-t.x,y-t.y)<Math.hypot(x-a.x,y-a.y)?t:a,null);
+ const mult=(t,n=name)=>t&&Array.isArray(t.sins)&&t.sins.some(s=>String(s).toLowerCase()===opposing[n]?.toLowerCase())?2:1;
+ const deal=(t,d,n=name)=>alive(t)&&d>0&&world.hit(t,d*mult(t,n),n);
+ function say(s){notice=s;noticeTime=2.5;return false;}
+ function reset(n=equipped){equipped=n;name=n==='Freedom'?names[0]:names.includes(n)?n:names[0];newRound();}
+ function newRound(){uses=3;stored=0;armed=0;mirror=0;diligence=false;combo=0;returned=[];notice='';noticeTime=0;}
+ function cycle(direction,phase){if(equipped!=='Freedom'||!['wave','break','recovery'].includes(phase)||!enabled())return false;name=names[(names.indexOf(name)+(direction>=0?1:6))%7];armed=0;mirror=0;diligence=false;returned=[];say(name+' selected');return true;}
+ function purity(){return active('Purity')&&uses>0?Math.max(1,world.hp()):1;}
+ function pace(){return active('Patience')?rules.patiencePace:1;}
+ function slow(){return active('Temperance')&&world.clutch()>=100?.5:1;}
+ function spend(){uses--;world.onSpecial();return true;}
+ function activate(x,y){if(!enabled())return say('Disabled by Altruism');if(uses<=0)return say('No uses remaining');let t=nearest(x,y);switch(name){
+ case 'Humility':{if(!t||!Number.isFinite(t.maxHp)||t.maxHp<=0||world.hp()/5>=t.hp/t.maxHp)return say('Requires enemy with higher health %');const average=(world.hp()/5+t.hp/t.maxHp)/2;const amount=t.hp-average*t.maxHp;spend();world.setHp(Math.floor(average*5+1e-9));deal(t,amount);return true;}
+ case 'Patience':if(!t||stored<=0)return say('Requires stored damage and a target');spend();deal(t,stored*rules.patienceDamage);stored=0;return true;
+ case 'Charity':if(armed)return say('Reflection already prepared');spend();armed=1;return true;
+ case 'Purity':if(world.hp()>=5)return say('Already at full health');spend();world.heal(1);return true;
+ case 'Kindness':if(mirror>0)return say('Mirror already active');spend();mirror=rules.mirrorDuration;return true;
+ case 'Temperance':if(!world.canClutch())return say('Clutch disabled by Sacrifice');if(world.clutch()>=100)return say('Clutch already full');spend();world.fillClutch();return true;
+ case 'Diligence':if(diligence)return say('Diligence already active');diligence=true;combo=0;world.onSpecial();return true;
+ }return false;}
+ function onHealthChange(delta){if(delta>=0||!enabled())return;if(name==='Patience')stored+=-delta;if(name==='Charity'&&armed){let t=nearest(world.player().x,world.player().y,living().filter(t=>dist(t,world.player())<=rules.charityRange));if(t&&t.maxHp>0){armed=0;deal(t,(-delta/5)*t.maxHp);}}}
+ function aimed(){return active('Diligence')&&diligence&&uses>0;}
+ function aimedDamage(){return rules.diligenceBase+combo;}
+ function aimedHit(t){if(!aimed())return false;if(deal(t,aimedDamage(),'Diligence')){combo+=rules.diligenceGain;return true;}return false;}
+ function miss(){if(!aimed())return false;combo=0;spend();if(!uses)diligence=false;return true;}
+ function intercept(b){if(!active('Kindness')||mirror<=0||!b||b.destroyed||b.active===false||!Number.isFinite(b.vx)||!Number.isFinite(b.vy)||dist(world.player(),b)>rules.mirrorRadius+(b.radius||0))return false;returned.push({x:b.x,y:b.y,vx:-b.vx,vy:-b.vy,radius:b.radius||3,source:b.source||b.owner||null,damage:Number.isFinite(b.damage)?b.damage:1});world.destroyBullet(b);return true;}
+ function tick(dt){mirror=Math.max(0,mirror-dt);noticeTime=Math.max(0,noticeTime-dt);if(active('Kindness')&&mirror>0)for(const b of world.bullets())intercept(b);for(let i=returned.length-1;i>=0;i--){let s=returned[i],dx=s.vx*dt,dy=s.vy*dt,t=s.source;let a=dx*dx+dy*dy,f=t?s.x-t.x:0,g=t?s.y-t.y:0,k=(t?.radius||18)+s.radius;let b=2*(f*dx+g*dy),c=f*f+g*g-k*k,disc=b*b-4*a*c,z=c<=0?0:a>0&&disc>=0?(-b-Math.sqrt(disc))/(2*a):Infinity;if(alive(t)&&z>=0&&z<=1){deal(t,s.damage,'Kindness');returned.splice(i,1);continue;}s.x+=dx;s.y+=dy;if(s.x<0||s.x>world.width||s.y<0||s.y>world.height)returned.splice(i,1);}}
+ function status(){return {equipped,name,uses,stored,armed,mirror,diligence:aimed(),damage:aimedDamage(),returned:returned.map(s=>({x:s.x,y:s.y,radius:s.radius})),notice:noticeTime>0?notice:'',purity:purity(),pace:pace(),slow:slow(),enabled:enabled()};}
+ return {rules,reset,newRound,cycle,activate,onHealthChange,purity,pace,slow,aimed,aimedDamage,aimedHit,miss,intercept,tick,status,mult};
+}
+let encounterPhase='wave',bossesDefeated=0,aim={x:W/2,y:H/2};
+const virtues=createVirtueEngine({player:()=>player,hp:()=>hp,width:W,height:H,special:()=>special});
+const special=createSpecialEngine({player:()=>player,hp:()=>hp,clutch:()=>clutch,canSpecial:()=>virtues.canSpecial(),canClutch:()=>virtues.canClutch(),onSpecial:()=>virtues.onSpecial(),targets:()=>virtues.targets(),bullets:()=>virtues.bullets(),destroyBullet:b=>virtues.destroyBullet(b),hit:(t,d,n)=>virtues.hit(t,d,n),setHp,heal,fillClutch:()=>{clutch=100;},width:W,height:H});
+function completeVirtue(){if(screen==='game'&&alive&&primaryVirtues.includes(equippedSpecial)&&(round===10||(bossesDefeated>=5&&round<11))){completedVirtues.add(equippedSpecial);try{localStorage.setItem('sevenfold-completed-virtues',JSON.stringify([...completedVirtues]));}catch{}refreshFreedom();}}
+function setEncounterPhase(phase){if(['wave','break','recovery','miniboss','boss'].includes(phase))encounterPhase=phase;}
+function useSpecial(){if(!alive||paused||modal||screen==='menu'&&!practiceActive)return false;return special.activate(aim.x,aim.y);}
+$('specialButton').onclick=useSpecial;
 function renderShop(){
- const list=shopPages[shopPage],grid=$('virtueGrid');grid.replaceChildren();$('shopPageTitle').textContent=shopTitles[shopPage];$('shopCount').textContent=shopCounts[shopPage];grid.setAttribute('aria-labelledby','shopTab'+shopPage);
+ const list=shopPages[shopPage],grid=$('virtueGrid');grid.replaceChildren();$('shopPageTitle').textContent=shopTitles[shopPage];$('shopCount').textContent=shopCounts[shopPage];grid.setAttribute('aria-labelledby','shopTab'+shopPage);if(shopPage===2)$('shopCount').textContent=completedVirtues.size===7?'8 owned':'7 + 1 unknown';
  for(let i=0;i<3;i++)$('shopTab'+i).setAttribute('aria-selected',String(i===shopPage));
- list.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.className='virtue-card'+(!v.owned?' locked':'')+(v.name===equippedMain?' equipped':'')+(v.type==='mystery'?' mystery':'');b.setAttribute('aria-pressed',String(i===shopSelection));b.setAttribute('aria-label',v.name+(v.a?' — '+v.a+' + '+v.b:'')+(v.owned?' — owned':' — locked')+(v.name===equippedMain?' — equipped':''));b.style.setProperty('--tint',virtueColors[v.a||v.name]||'#647084');
+ list.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.className='virtue-card'+(!v.owned?' locked':'')+(isEquipped(v)?' equipped':'')+(v.type==='mystery'?' mystery':'');b.setAttribute('aria-pressed',String(i===shopSelection));b.setAttribute('aria-label',v.name+(v.a?' — '+v.a+' + '+v.b:'')+(v.owned?' — owned':' — locked')+(isEquipped(v)?' — equipped':''));b.style.setProperty('--tint',virtueColors[v.a||v.name]||'#647084');
  const mark=document.createElement('span');mark.className='card-mark';mark.setAttribute('aria-hidden','true');const name=document.createElement('span');name.className='card-name';name.textContent=v.name;b.append(mark,name);
- if(v.a){const pair=document.createElement('span');pair.className='card-pair';pair.textContent=v.a+' + '+v.b;b.append(pair);}const status=document.createElement('span');status.className='card-state'+(!v.owned?' lock-text':'');status.textContent=v.name===equippedMain?'Equipped':v.owned?'Owned':v.type==='mystery'?'???':'Locked';b.append(status);b.onclick=()=>{shopSelection=i;renderShop();grid.children[i].focus({preventScroll:true});};grid.append(b);});
- const v=list[shopSelection];$('detailTitle').textContent=v.name;$('detailType').textContent=v.type==='starter'?'Starter · Main attack':v.type==='evolved'?'Evolved · Main attack':v.type==='special'?'Primary virtue · Special attack':'Unknown';$('detailPair').textContent=v.a?v.a+' + '+v.b:v.type==='special'?v.name:'???';$('detailCopy').textContent=v.desc;$('equippedMain').textContent=equippedMain;
- const equip=$('equipVirtue');equip.disabled=!v.owned||equippedMain===v.name;equip.textContent=v.owned?(v.name===equippedMain?'Equipped':'Equip main attack'):(v.type==='mystery'?'???':'Unavailable');$('shopNote').textContent=v.owned?'All five starter attacks are owned.':v.type==='mystery'?'':v.type==='evolved'?'Purchasing is not available yet.':'Special attacks are not available yet.';
+ if(v.a){const pair=document.createElement('span');pair.className='card-pair';pair.textContent=v.a+' + '+v.b;b.append(pair);}const status=document.createElement('span');status.className='card-state'+(!v.owned?' lock-text':'');status.textContent=isEquipped(v)?'Equipped':v.owned?'Owned':v.type==='mystery'?'???':'Locked';b.append(status);b.onclick=()=>{shopSelection=i;renderShop();grid.children[i].focus({preventScroll:true});};grid.append(b);});
+ const v=list[shopSelection];$('detailTitle').textContent=v.name;$('detailType').textContent=v.type==='starter'?'Starter · Main attack':v.type==='evolved'?'Evolved · Main attack':v.type==='special'?'Primary virtue · Special attack':'Unknown';$('detailPair').textContent=v.a?v.a+' + '+v.b:v.type==='special'?v.name:'???';$('detailCopy').textContent=v.desc;$('equippedMain').textContent=equippedMain;$('equippedSpecial').textContent=equippedSpecial;
+ const equip=$('equipVirtue');equip.disabled=!v.owned||isEquipped(v);equip.textContent=v.owned?(isEquipped(v)?'Equipped':v.type==='special'?'Equip special attack':'Equip main attack'):(v.type==='mystery'?'???':'Unavailable');$('shopNote').textContent=v.owned?(v.type==='special'?'Special virtues available for testing.':'All five starter attacks are owned.'):v.type==='mystery'?'':v.type==='evolved'?'Purchasing is not available yet.':'Special attacks are not available yet.';
 }
 for(let i=0;i<3;i++)$('shopTab'+i).onclick=()=>{shopPage=i;shopSelection=0;renderShop();};
-$('equipVirtue').onclick=()=>{const v=shopPages[shopPage][shopSelection];if(!v.owned)return;equippedMain=v.name;try{localStorage.setItem('sevenfold-main-virtue',equippedMain);}catch{}renderShop();};
-$('evolve').onclick=()=>{resetPractice();modal='shop';$('menu').hidden=true;$('shopModal').hidden=false;shopPage=0;shopSelection=Math.max(0,starters.findIndex(v=>v.name===equippedMain));renderShop();};
+$('equipVirtue').onclick=()=>{const v=shopPages[shopPage][shopSelection];if(!v.owned)return;if(v.type==='special'){equippedSpecial=v.name;try{localStorage.setItem('sevenfold-special-virtue',equippedSpecial);}catch{}}else{equippedMain=v.name;try{localStorage.setItem('sevenfold-main-virtue',equippedMain);}catch{}}renderShop();};
+$('evolve').onclick=()=>{resetPractice();modal='shop';$('menu').hidden=true;$('shopModal').hidden=false;shopPage=0;shopSelection=Math.max(0,starters.findIndex(v=>isEquipped(v)));renderShop();};
 $('closeShop').onclick=()=>{modal='';$('shopModal').hidden=true;$('menu').hidden=false;resizePractice();};
-practiceCanvas.addEventListener('pointerdown',e=>{if(screen!=='menu'||modal||practiceActive)return;let r=practiceCanvas.getBoundingClientRect(),t=practiceTransform();let x=((e.clientX-r.left)*practiceCanvas.width/r.width-t.x)/t.scale,y=((e.clientY-r.top)*practiceCanvas.height/r.height-t.y)/t.scale;if(Math.hypot(x-player.x,y-player.y)<=30){practiceActive=true;keys.clear();$('practiceHint').textContent=['up','left','down','right'].map(k=>keyLabel(binds[k])).join(' ')+' · move  /  '+keyLabel(binds.dodge)+' · dodge';}});
+practiceCanvas.addEventListener('pointerdown',e=>{if(e.button!==0||screen!=='menu'||modal||practiceActive)return;let r=practiceCanvas.getBoundingClientRect(),t=practiceTransform();let x=((e.clientX-r.left)*practiceCanvas.width/r.width-t.x)/t.scale,y=((e.clientY-r.top)*practiceCanvas.height/r.height-t.y)/t.scale;if(Math.hypot(x-player.x,y-player.y)<=30){practiceActive=true;keys.clear();$('practiceHint').textContent=['up','left','down','right'].map(k=>keyLabel(binds[k])).join(' ')+' · move / RMB · dodge / LMB · attack / '+keyLabel(binds.special)+' · special';}});
 
-function attackPointer(e,c){if(e.button!==0||!alive||paused||modal)return;const r=c.getBoundingClientRect();let x=(e.clientX-r.left)*c.width/r.width,y=(e.clientY-r.top)*c.height/r.height;if(c===practiceCanvas){const t=practiceTransform();x=(x-t.x)/t.scale;y=(y-t.y)/t.scale;}else{x=x/c.width*W;y=y/c.height*H;}if(x>=0&&x<=W&&y>=0&&y<=H)virtues.attack(x,y);}
-gameCanvas.addEventListener('pointerdown',e=>{if(screen==='game')attackPointer(e,gameCanvas);});
+function attackPointer(e,c){if(e.button!==0||!alive||paused||modal)return;const r=c.getBoundingClientRect();let x=(e.clientX-r.left)*c.width/r.width,y=(e.clientY-r.top)*c.height/r.height;if(c===practiceCanvas){const t=practiceTransform();x=(x-t.x)/t.scale;y=(y-t.y)/t.scale;}else{x=x/c.width*W;y=y/c.height*H;}if(x>=0&&x<=W&&y>=0&&y<=H){aim={x,y};virtues.attack(x,y);}}
+gameCanvas.addEventListener('pointerdown',e=>{if(screen==='game'&&!paused&&!modal){if(e.button===2){e.preventDefault();startDodge();}else attackPointer(e,gameCanvas);}});
 practiceCanvas.addEventListener('pointerdown',e=>{if(screen==='menu'&&practiceActive&&!modal&&Math.hypot((e.clientX-practiceCanvas.getBoundingClientRect().left)*practiceCanvas.width/practiceCanvas.getBoundingClientRect().width-practiceTransform().x-player.x*practiceTransform().scale,(e.clientY-practiceCanvas.getBoundingClientRect().top)*practiceCanvas.height/practiceCanvas.getBoundingClientRect().height-practiceTransform().y-player.y*practiceTransform().scale)>30*practiceTransform().scale)attackPointer(e,practiceCanvas);});
+for(const c of [gameCanvas,practiceCanvas]){c.addEventListener('contextmenu',e=>e.preventDefault());c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();let x=(e.clientX-r.left)*c.width/r.width,y=(e.clientY-r.top)*c.height/r.height;if(c===practiceCanvas){const t=practiceTransform();x=(x-t.x)/t.scale;y=(y-t.y)/t.scale;}else{x=x/c.width*W;y=y/c.height*H;}aim={x:Math.max(0,Math.min(W,x)),y:Math.max(0,Math.min(H,y))};});c.addEventListener('wheel',e=>{if(!paused&&!modal&&(screen==='game'||practiceActive)&&special.cycle(e.deltaY,encounterPhase))e.preventDefault();},{passive:false});}
+practiceCanvas.addEventListener('pointerdown',e=>{if(e.button===2&&screen==='menu'&&practiceActive&&!modal){e.preventDefault();startDodge();}});
+window.addEventListener('mouseup',e=>{if(e.button===2&&!paused&&!modal)releaseDodge();});window.addEventListener('pointercancel',()=>{if(!paused&&!modal)releaseDodge();});
 function resize(){const r=$('arenaWrap').getBoundingClientRect(), w=Math.min(r.width,r.height*1.25), h=w/1.25, d=Math.min(devicePixelRatio||1,2);if(!w||!h)return;gameCanvas.style.width=w+'px';gameCanvas.style.height=h+'px';gameCanvas.width=Math.max(1,Math.round(w*d));gameCanvas.height=Math.max(1,Math.round(h*d));}
 new ResizeObserver(resize).observe($('arenaWrap'));resize();
 function hearts(){const heart='M1 2 H6 V3 H8 V2 H13 V3 H15 V8 H14 V10 H12 V12 H10 V14 H8 V15 H7 V14 H5 V12 H3 V10 H1 V8 H0 V3 H1 Z';$('hearts').innerHTML=Array.from({length:5},(_,i)=>{const f=Math.max(0,Math.min(1,hp-i));return `<svg class="heart" viewBox="-1 0 17 17" aria-hidden="true"><defs><clipPath id="heartclip${i}"><path d="${heart}"/></clipPath><clipPath id="heartfill${i}"><rect x="0" y="0" width="${15*f}" height="16"/></clipPath></defs><path class="outline" d="${heart}"/><path class="empty" d="${heart}"/><g clip-path="url(#heartclip${i})"><g clip-path="url(#heartfill${i})"><path class="full" d="${heart}"/><path class="shade" d="M0 8 H3 V10 H5 V12 H7 V14 H9 V12 H11 V10 H13 V8 H15 V16 H0 Z"/><path class="shine" d="M2 4 H5 V5 H3 V7 H2 Z"/></g></g></svg>`}).join('');$('hearts').setAttribute('aria-label',`${hp} of 5 hearts`);$('healthText').textContent=`${hp} / 5 hearts`;}
-function damage(n=1){if(screen==='menu'){if(practiceActive&&!modal&&invuln<=0&&dodge.phase!=='dash'){stopPractice();return true;}return false;}if(paused||!alive||invuln>0||dodge.phase==='dash')return false;const oldHp=hp;hp=Math.max(0,hp-n);virtues.onHealthChange(hp-oldHp);invuln=.45;hearts();if(hp===0){alive=false;keys.clear();$('death').classList.add('show')}return true;}
-function heal(n){if(!alive||!Number.isFinite(n)||n<=0||hp>=5)return false;const old=hp;hp=Math.min(5,hp+n);virtues.onHealthChange(hp-old);hearts();return true;}
+function setHp(value){const old=hp;hp=Math.max(0,Math.min(5,value));virtues.onHealthChange(hp-old);special.onHealthChange(hp-old);hearts();if(hp===0){alive=false;keys.clear();$('death').classList.add('show');}}
+function damage(n=1){if(screen==='menu'){if(practiceActive&&!modal&&invuln<=0&&dodge.phase!=='dash'){stopPractice();return true;}return false;}if(paused||!alive||invuln>0||dodge.phase==='dash')return false;invuln=.45;setHp(hp-n);return true;}
+function heal(n){if(!alive||!Number.isFinite(n)||n<=0||hp>=5)return false;setHp(hp+n);return true;}
 function healClutch(){if(alive&&!paused&&clutch>=100&&hp<5&&virtues.onClutch()){clutch=0;heal(.5);}}
 // Future projectiles may call nearMiss once they pass close without colliding.
 // Unique ids ensure a single bullet cannot repeatedly generate clutch charge.
 function nearMiss(id){if(!alive||!virtues.canClutch()||hp>=5||clutch>=100||nearSeen.has(id))return;nearSeen.add(id);clutch=Math.min(100,clutch+.35+(5-hp)*.85);}
 function checkNearBullet(b){const d=Math.hypot(b.x-player.x,b.y-player.y), r=b.radius??3;if(d>player.radius+r&&d<player.radius+r+24&&b.id!=null)nearMiss(b.id);}
 function setBoss(name='',fraction=0,sins=[]){$('bossName').textContent=name||'No active boss';$('bossName').classList.toggle('idle',!name);let pct=Math.max(0,Math.min(1,fraction))*100;$('bossFill').style.width=pct+'%';$('bossHealth').setAttribute('aria-valuenow',String(pct));$('bossSins').replaceChildren();if(!sins.length){let s=document.createElement('span');s.className='empty-sins';s.textContent='—';$('bossSins').append(s)}else sins.forEach(sin=>{let s=document.createElement('span');s.className='sin';s.textContent=sin;s.style.color=sinColors[sin]||'#c6cdd6';$('bossSins').append(s)});}
-function finishEncounter(){virtues.encounter();round++;$('round').textContent=String(round).padStart(2,'0');nearSeen.clear();setBoss();}
+function finishEncounter(kind=encounterPhase){if(kind==='boss')bossesDefeated++;virtues.encounter();special.newRound();encounterPhase='break';round++;$('round').textContent=String(round).padStart(2,'0');nearSeen.clear();setBoss();}
 function moveDir(){let x=Number(keys.has(binds.right))-Number(keys.has(binds.left)),y=Number(keys.has(binds.down))-Number(keys.has(binds.up)),m=Math.hypot(x,y);return m?{x:x/m,y:y/m,m:1}:{x:0,y:0,m:0};}
 function clampPlayer(){let r=player.radius;player.x=Math.max(r,Math.min(W-r,player.x));player.y=Math.max(r,Math.min(H-r,player.y));}
 function recharge(){dodge.phase='recharge';dodge.time=0;dodge.charge=0;dodge.anchor=null;dodge.used=0;player.radius=5;}
 function startDodge(){if(!alive)return;if(style===0&&dodge.phase==='anchor'){player.x=dodge.anchor.x;player.y=dodge.anchor.y;clampPlayer();recharge();return;}if(dodge.phase!=='ready')return;dodge.time=0;dodge.used=0;dodge.charge=1;if(style===0){let m=moveDir();dodge.dx=m.m?m.x:Math.cos(facing);dodge.dy=m.m?m.y:Math.sin(facing);dodge.anchor={x:player.x,y:player.y};dodge.phase='dash';dodge.charge=0;}else if(style===1){dodge.phase='thread';player.radius=1.6;}else{dodge.phase='borrow';}}
 function releaseDodge(){if(style===1&&dodge.phase==='thread'){recharge();}if(style===2&&dodge.phase==='borrow'){dodge.phase='debt';dodge.time=0;dodge.charge=0;}}
 function selectStyle(i){if(!alive||dodge.phase!=='ready')return;style=i;document.querySelectorAll('.style-name').forEach(el=>el.textContent=styles[i]);}
-function timeScaleAt(x,y){if(style!==2||Math.hypot(x-player.x,y-player.y)>130)return 1;return dodge.phase==='borrow'?.2:dodge.phase==='debt'?2:1;}
+function timeScaleAt(x,y){const slow=special.slow();if(style!==2||Math.hypot(x-player.x,y-player.y)>130)return slow;return slow*(dodge.phase==='borrow'?.2:dodge.phase==='debt'?2:1);}
 function update(dt){if(!alive)return;if(screen==='game')elapsed+=dt;invuln=Math.max(0,invuln-dt);let m=moveDir();if(m.m)facing=Math.atan2(m.y,m.x);dodge.time+=dt;
- if(dodge.phase==='dash'){player.x+=dodge.dx*1100*dt;player.y+=dodge.dy*1100*dt;if(dodge.time>=.18){dodge.phase='anchor';dodge.time=0;}}
- else{let speed=player.speed*(dodge.phase==='thread'?.48:1);player.x+=m.x*speed*dt;player.y+=m.y*speed*dt;}
+ if(dodge.phase==='dash'){player.x+=dodge.dx*1100*dt*special.slow();player.y+=dodge.dy*1100*dt*special.slow();if(dodge.time>=.18){dodge.phase='anchor';dodge.time=0;}}
+ else{let speed=player.speed*(dodge.phase==='thread'?.48:1)*special.slow();player.x+=m.x*speed*dt;player.y+=m.y*speed*dt;}
  if(dodge.phase==='anchor'&&dodge.time>=3)recharge();
  if(dodge.phase==='thread'){dodge.used+=dt;dodge.charge=Math.max(0,1-dodge.used/4);if(dodge.used>=4)recharge();}
  if(dodge.phase==='borrow'){dodge.used+=dt;dodge.charge=Math.max(0,1-dodge.used/3);if(dodge.used>=3){dodge.used=3;releaseDodge();}}
  if(dodge.phase==='debt'&&dodge.time>=dodge.used*.8)recharge();
  if(dodge.phase==='recharge'){let duration=style===0?5:style===1?6:5;dodge.charge=Math.min(1,dodge.time/duration);if(dodge.charge>=1){dodge.phase='ready';dodge.time=0;}}
- clampPlayer();virtues.tick(dt);}
+ clampPlayer();special.tick(dt);virtues.tick(dt);}
 function gauge(id,amount,state,mode=''){let e=$(id),v=Math.floor(Math.max(0,Math.min(100,amount))+1e-7);e.style.setProperty('--fill',v+'%');e.classList.toggle('ready',mode==='ready');e.classList.toggle('active',mode==='active');e.classList.toggle('debt',mode==='debt');e.querySelector('.gauge-value').textContent=v+'%';e.querySelector('.gauge-state').textContent=state;e.setAttribute('aria-valuenow',String(v));}
-function hud(){let sec=Math.floor(elapsed),min=Math.floor(sec/60);$('time').textContent=`${String(min).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;let phase=dodge.phase, state=phase==='ready'?'READY':phase==='anchor'?'RETURN':phase==='dash'?'DASH':phase==='thread'?'THREADING':phase==='borrow'?'BORROWING':phase==='debt'?'REPAYING':'RECHARGING';let mode=phase==='ready'?'ready':phase==='debt'?'debt':['dash','anchor','thread','borrow'].includes(phase)?'active':'';let value=dodge.charge*100;if(phase==='anchor')value=100*Math.max(0,1-dodge.time/3);if(phase==='debt')value=100*Math.max(0,1-dodge.time/Math.max(.001,dodge.used*.8));gauge('dodgeL',value,state,mode);gauge('dodgeR',value,state,mode);gauge('clutch',virtues.canClutch()?clutch:0,!virtues.canClutch()?'DISABLED':clutch>=100?'READY':'CHARGING',virtues.canClutch()&&clutch>=100?'ready':'');const v=virtues.status();$('attackName').textContent=v.name;$('attackValue').textContent=(v.name==='Mercy'||v.name==='Sacrifice')?(v.timers.length?Math.max(...v.timers.map(t=>Math.min(100,100*t.elapsed/t.required))).toFixed(0)+'% survival':'Survival timer'):v.damage.toFixed(2)+' DMG';$('attackReady').textContent=v.cooldown>0?v.cooldown.toFixed(2)+'s':'READY · click to attack';}
+function hud(){let sec=Math.floor(elapsed),min=Math.floor(sec/60);$('time').textContent=`${String(min).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;let phase=dodge.phase, state=phase==='ready'?'READY':phase==='anchor'?'RETURN':phase==='dash'?'DASH':phase==='thread'?'THREADING':phase==='borrow'?'BORROWING':phase==='debt'?'REPAYING':'RECHARGING';let mode=phase==='ready'?'ready':phase==='debt'?'debt':['dash','anchor','thread','borrow'].includes(phase)?'active':'';let value=dodge.charge*100;if(phase==='anchor')value=100*Math.max(0,1-dodge.time/3);if(phase==='debt')value=100*Math.max(0,1-dodge.time/Math.max(.001,dodge.used*.8));gauge('dodgeL',value,state,mode);gauge('dodgeR',value,state,mode);gauge('clutch',virtues.canClutch()?clutch:0,!virtues.canClutch()?'DISABLED':clutch>=100?'READY':'CHARGING',virtues.canClutch()&&clutch>=100?'ready':'');const v=virtues.status();$('attackName').textContent=v.name;$('attackValue').textContent=(v.name==='Mercy'||v.name==='Sacrifice')?(v.timers.length?Math.max(...v.timers.map(t=>Math.min(100,100*t.elapsed/t.required))).toFixed(0)+'% survival':'Survival timer'):(special.status().diligence?special.aimedDamage():v.damage).toFixed(2)+' DMG';$('attackReady').textContent=v.cooldown>0?v.cooldown.toFixed(2)+'s':'READY · LMB';const s=special.status();$('specialName').textContent=s.equipped==='Freedom'?'Freedom · '+s.name:s.name;$('specialPips').textContent='◆ '.repeat(s.uses)+'◇ '.repeat(3-s.uses);$('specialButton').disabled=!s.enabled||s.uses===0;$('specialNotice').textContent=s.notice||(!s.enabled?'Disabled':s.name==='Patience'?'Stored: '+s.stored.toFixed(1):s.name==='Charity'&&s.armed?'Reflection prepared':s.name==='Kindness'&&s.mirror>0?s.mirror.toFixed(1)+'s mirror':s.diligence?'Diligence active':s.name==='Purity'&&s.uses>0?s.purity+'× main damage':s.slow===.5?'Half speed':s.equipped==='Freedom'?(['wave','break','recovery'].includes(encounterPhase)?'Scroll to switch':'Switching locked'):'');}
 function draw(){if(screen==='menu'){let t=practiceTransform();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#10151e';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(t.scale,0,0,t.scale,t.x,t.y);}else{ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);ctx.fillStyle='#121721';ctx.fillRect(0,0,W,H);}
  // Low contrast floor marks preserve projectile readability when enemies are added.
  if(screen==='game'){ctx.strokeStyle='#ffffff07';ctx.lineWidth=1;ctx.beginPath();for(let x=50;x<W;x+=50){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=50;y<H;y+=50){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke();}
  if(dodge.anchor){let a=dodge.anchor;ctx.strokeStyle='#b9a1ff80';ctx.lineWidth=2;ctx.setLineDash([5,6]);ctx.beginPath();ctx.arc(a.x,a.y,14,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#b9a1ff55';ctx.fillRect(a.x-3,a.y-3,6,6);}
  if(dodge.phase==='borrow'||dodge.phase==='debt'){let debt=dodge.phase==='debt';ctx.fillStyle=debt?'#ff9a3a0f':'#54aaff15';ctx.strokeStyle=debt?'#ff9a3a':'#54aaff';ctx.lineWidth=2;ctx.setLineDash([7,7]);ctx.beginPath();ctx.arc(player.x,player.y,130,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.setLineDash([]);}
- const vs=virtues.status();for(const s of vs.shots){ctx.beginPath();ctx.arc(s.x,s.y,3,0,Math.PI*2);ctx.fillStyle='#b8f4ff';ctx.fill();}for(const e of vs.effects){ctx.globalAlpha=Math.min(1,e.time*4);ctx.strokeStyle='#a1ffca';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.stroke();}ctx.globalAlpha=1;
+ const ss=special.status();if(ss.mirror>0&&ss.enabled){ctx.strokeStyle='#84e5d7';ctx.lineWidth=3;ctx.beginPath();ctx.arc(player.x,player.y,special.rules.mirrorRadius,0,Math.PI*2);ctx.stroke();}for(const b of ss.returned){ctx.fillStyle='#82efcc';ctx.beginPath();ctx.arc(b.x,b.y,b.radius,0,Math.PI*2);ctx.fill();}const vs=virtues.status();for(const s of vs.shots){ctx.beginPath();ctx.arc(s.x,s.y,3,0,Math.PI*2);ctx.fillStyle=s.special?'#e0baff':'#b8f4ff';ctx.fill();}for(const e of vs.effects){ctx.globalAlpha=Math.min(1,e.time*4);ctx.strokeStyle='#a1ffca';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.stroke();}ctx.globalAlpha=1;
  if(!alive)return;ctx.save();ctx.translate(player.x,player.y);ctx.rotate(facing+Math.PI/2);if(invuln>0&&Math.floor(invuln*24)%2)ctx.globalAlpha=.35;ctx.shadowColor='#64d9ff';ctx.shadowBlur=12;ctx.fillStyle='#e5f6ff';ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(10,12);ctx.lineTo(0,7);ctx.lineTo(-10,12);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#5dc8ef';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(4,5);ctx.lineTo(-4,5);ctx.closePath();ctx.fill();ctx.restore();
  ctx.beginPath();ctx.arc(player.x,player.y,player.radius,0,Math.PI*2);ctx.fillStyle=dodge.phase==='thread'?'#65ff9c':'#ffffff';ctx.fill();ctx.strokeStyle='#122436';ctx.lineWidth=1.5;ctx.stroke();}
 function loop(now){let dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;canvas=screen==='menu'?practiceCanvas:gameCanvas;ctx=canvas.getContext('2d');if(screen==='game'&&!paused||screen==='menu'&&practiceActive&&!modal)update(dt);draw();if(screen==='game')hud();requestAnimationFrame(loop);}
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(modal==='adjust'&&capture){e.preventDefault();if(e.repeat)return;if(['shift','control','alt','meta','tab','capslock','enter'].includes(k)||e.ctrlKey||e.metaKey||e.altKey){$('bindNotice').textContent='Choose a different key.';return;}let other=Object.keys(binds).find(x=>x!==capture&&binds[x]===k);if(other){$('bindNotice').textContent='Already assigned to '+bindNames[other]+'.';return;}binds[capture]=k;capture=null;saveSettings();syncKeys();renderBindings();$('bindNotice').textContent='Keybind saved.';return;}
  if(k===binds.pause&&!e.repeat){e.preventDefault();if(modal==='adjust')closeAdjust();else if(modal==='shop')$('closeShop').click();else if(modal==='pause')resumeGame();else if(screen==='game')pauseGame();else if(practiceActive)resetPractice();return;}
- if(modal||screen==='menu'&&!practiceActive||paused)return;if(Object.values(binds).includes(k)||['1','2','3','h','j','r'].includes(k))e.preventDefault();keys.add(k);if(e.repeat)return;if(k===binds.dodge)startDodge();else if(k===binds.clutch){if(screen==='game')healClutch();}else if(!Object.values(binds).includes(k)){if(['1','2','3'].includes(k))selectStyle(Number(k)-1);if(k==='h')damage();if(k==='j'&&screen==='game')nearMiss(Symbol());if(k==='r'){if(screen==='game')reset();else resetPractice();}}});
-window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();keys.delete(k);if(k===binds.dodge&&!paused&&!modal)releaseDodge();});window.addEventListener('blur',()=>{keys.clear();if(!paused&&!modal)releaseDodge();});
-function reset(){virtues.reset(equippedMain);keys.clear();hp=5;clutch=0;round=1;elapsed=0;alive=true;invuln=0;nearSeen.clear();player.x=W/2;player.y=H/2;player.radius=5;facing=-Math.PI/2;dodge={phase:'ready',time:0,charge:1,anchor:null,dx:0,dy:0,used:0};$('round').textContent='01';$('death').classList.remove('show');setBoss();hearts();hud();last=performance.now();}
+ if(modal||screen==='menu'&&!practiceActive||paused)return;if(Object.values(binds).includes(k)||['1','2','3','h','j','r'].includes(k))e.preventDefault();keys.add(k);if(e.repeat)return;if(k===binds.special)useSpecial();else if(k===binds.clutch){if(screen==='game')healClutch();}else if(!Object.values(binds).includes(k)){if(['1','2','3'].includes(k))selectStyle(Number(k)-1);if(k==='h')damage();if(k==='j'&&screen==='game')nearMiss(Symbol());if(k==='r'){if(screen==='game')reset();else resetPractice();}}});
+window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();keys.delete(k);});window.addEventListener('blur',()=>{keys.clear();if(!paused&&!modal)releaseDodge();});
+function reset(){virtues.reset(equippedMain);special.reset(equippedSpecial);encounterPhase='wave';bossesDefeated=0;aim={x:W/2,y:H/2};keys.clear();hp=5;clutch=0;round=1;elapsed=0;alive=true;invuln=0;nearSeen.clear();player.x=W/2;player.y=H/2;player.radius=5;facing=-Math.PI/2;dodge={phase:'ready',time:0,charge:1,anchor:null,dx:0,dy:0,used:0};$('round').textContent='01';$('death').classList.remove('show');setBoss();hearts();hud();last=performance.now();}
 $('restart').addEventListener('click',reset);
 // Integration surface for subsequent enemy/boss implementation. No enemies are spawned here.
-window.arenaPrototype={damage,heal,nearMiss,checkNearBullet,finishEncounter,setBoss,timeScaleAt,reset,virtues,get player(){return {...player}},get state(){return {screen,paused,practiceActive,hp,clutch,round,elapsed,style:styles[style],dodge:dodge.phase,charge:dodge.charge,mainAttack:equippedMain,attack:virtues.status()}}};
+window.arenaPrototype={damage,heal,nearMiss,checkNearBullet,finishEncounter,setBoss,setEncounterPhase,timeScaleAt,reset,virtues,special,useSpecial,get player(){return {...player}},get state(){return {screen,paused,practiceActive,hp,clutch,round,elapsed,style:styles[style],dodge:dodge.phase,charge:dodge.charge,mainAttack:equippedMain,attack:virtues.status(),special:special.status(),encounterPhase,bossesDefeated}}};
 syncKeys();showMenu();hearts();setBoss();hud();requestAnimationFrame(loop);
 </script>
 </body></html>

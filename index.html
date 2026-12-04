@@ -247,7 +247,7 @@ function createWaveSystem(world){
   e.onTimerDefeat=()=>{if(e.shield){e.shield=false;return false;}defeat(e);return true;};e.onDefeat=()=>defeat(e);
   enemies.push(e);world.virtues.registerTarget(e);remaining++;return e;
  }
- function defeat(e){if(e.dead)return;e.hp=0;e.dead=true;e.virtueDefeated=true;remaining=Math.max(0,remaining-1);world.virtues.removeTarget(e);bursts.push({x:e.x,y:e.y,r:e.radius*2,t:.35,color:world.colors[e.sin]});if(e.sin!=='Gluttony'&&!defeated.includes(e.sin)){defeated.push(e.sin);for(const g of enemies)if(living(g)&&g.sin==='Gluttony'&&g.absorbed.length<3&&!g.absorbed.includes(e.sin)){g.absorbed.push(e.sin);if(g.absorbed.length===3&&g.absorbed.includes('Envy'))g.shield=true;}}}
+ function defeat(e){if(e.dead)return;if(e.copyEngine)for(const s of e.copyEngine.shots())world.virtues.destroyBullet(s);e.hp=0;e.dead=true;e.virtueDefeated=true;remaining=Math.max(0,remaining-1);world.virtues.removeTarget(e);bursts.push({x:e.x,y:e.y,r:e.radius*2,t:.35,color:world.colors[e.sin]});if(e.sin!=='Gluttony'&&!defeated.includes(e.sin)){defeated.push(e.sin);for(const g of enemies)if(living(g)&&g.sin==='Gluttony'&&g.absorbed.length<3&&!g.absorbed.includes(e.sin)){g.absorbed.push(e.sin);if(g.absorbed.length===3&&g.absorbed.includes('Envy'))g.shield=true;}}}
  function spawnWave(){
   wave++;phase='wave';world.setPhase('wave');defeated=[];remaining=0;enemies=[];clearBullets();
   let list=['Pride','Wrath','Greed','Greed','Greed','Lust','Envy','Gluttony','Sloth'];
@@ -263,7 +263,7 @@ function createWaveSystem(world){
   bullets.push(b);world.virtues.registerBullet(b);
  }
  function copied(e){
-  if(e.copied||!has(e,'Envy'))return;e.copied=world.main();e.copyDelay=1.4;
+  if(e.copied||!living(e)||!has(e,'Envy'))return;e.copied=world.main();e.copyDelay=1.4;
   const proxy={kind:'boss',x:p().x,y:p().y,radius:p().radius,hp:world.hp(),maxHp:100,onDamage:(d)=>world.damage(d*rules.projectileDamage,e),onTimerDefeat:()=>world.damage(100,e)};
   e.copyTarget=proxy;
   e.copyEngine=world.createMain({player:()=>e,hp:()=>e.hp/e.maxHp*100,width:world.width,height:world.height,shotTimeScale:s=>world.timeScale(s.x,s.y),onShot:s=>{s.source=e;s.id='copy-'+(++id);s.damage=e.copyEngine.damageFor(proxy)*rules.projectileDamage;world.virtues.registerBullet(s);}});
@@ -283,7 +283,7 @@ function createWaveSystem(world){
   if(phase==='break'){breakLeft-=dt;if(breakLeft<=0)spawnWave();return;}
   const f=pullAt(p().x,p().y,rules.lustPull);p().x+=f.x*dt;p().y+=f.y*dt;
   const greeds=aliveEnemies().filter(e=>has(e,'Greed')).length;
-  for(const e of [...enemies]){if(!living(e))continue;let step=dt*world.timeScale(e.x,e.y),dx=p().x-e.x,dy=p().y-e.y,d=Math.hypot(dx,dy)||1;const u=dx/d,v=dy/d;
+  for(const e of [...enemies]){if(!living(e))continue;let step=dt*world.enemyTimeScale(e.x,e.y),dx=p().x-e.x,dy=p().y-e.y,d=Math.hypot(dx,dy)||1;const u=dx/d,v=dy/d;
    e.contact=Math.max(0,e.contact-step);
    if(has(e,'Wrath')){e.vx+=u*rules.wrathAccel*step;e.vy+=v*rules.wrathAccel*step;const speed=Math.hypot(e.vx,e.vy);if(speed>rules.wrathMaxSpeed){e.vx*=rules.wrathMaxSpeed/speed;e.vy*=rules.wrathMaxSpeed/speed;}}
    let mx=e.vx,my=e.vy;if(has(e,'Pride')&&d<rules.prideRange){mx-=u*rules.prideSpeed;my-=v*rules.prideSpeed;}
@@ -300,9 +300,10 @@ function createWaveSystem(world){
   for(const b of bullets){if(b.destroyed)continue;let step=dt*world.timeScale(b.x,b.y),x=b.x,y=b.y;b.x+=b.vx*step;b.y+=b.vy*step;
    if(world.special.intercept(b))continue;
    const dx=b.x-x,dy=b.y-y,f=p().x-x,g=p().y-y,l=dx*dx+dy*dy,u=l?clamp((f*dx+g*dy)/l,0,1):0,d=Math.hypot(f-u*dx,g-u*dy);
-   if(d<=b.radius+p().radius){if(hitPlayer(b.damage,b.source))world.virtues.destroyBullet(b);}
-   else if(d<=b.radius+p().radius+24)world.nearMiss(b.id);
-   if(b.x<-15||b.x>world.width+15||b.y<-15||b.y>world.height+15)world.virtues.destroyBullet(b);
+   if(d<=b.radius+p().radius){b.nearCandidate=false;b.touched=true;if(hitPlayer(b.damage,b.source))world.virtues.destroyBullet(b);}
+   else if(d<=b.radius+p().radius+24&&!b.touched)b.nearCandidate=true;
+   else if(b.nearCandidate&&!b.touched){world.nearMiss(b.id);b.nearCandidate=false;}
+   if(b.x<-15||b.x>world.width+15||b.y<-15||b.y>world.height+15){if(b.nearCandidate&&!b.touched)world.nearMiss(b.id);world.virtues.destroyBullet(b);}
   }
   bullets=bullets.filter(b=>!b.destroyed);enemies=enemies.filter(e=>!e.dead);
   if(remaining<=0&&world.alive()){phase='break';breakLeft=rules.breakDuration;clearBullets();world.clearWave();world.setPhase('break');}
@@ -317,14 +318,14 @@ function createWaveSystem(world){
   if(e.sin==='Lust'){ctx.fillStyle='#14121d';ctx.beginPath();ctx.arc(0,0,6,0,Math.PI*2);ctx.fill();}
   ctx.fillStyle='#080a0e';ctx.fillRect(-19,-e.radius-12,38,4);ctx.fillStyle=c;ctx.fillRect(-19,-e.radius-12,38*e.hp/e.maxHp,4);
   if(e.copied){ctx.fillStyle='#a4fff3';ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText(e.copied,0,e.radius+16);}
-  ctx.restore();if(e.copyEngine){for(const s of e.copyEngine.status().shots){ctx.fillStyle='#65e6d7';ctx.beginPath();ctx.arc(s.x,s.y,4,0,Math.PI*2);ctx.fill();}}
+  ctx.restore();if(e.copyEngine){const copy=e.copyEngine.status();for(const s of copy.shots){ctx.fillStyle='#65e6d7';ctx.beginPath();ctx.arc(s.x,s.y,4,0,Math.PI*2);ctx.fill();}for(const a of copy.effects){ctx.strokeStyle='#65e6d7';ctx.globalAlpha=Math.min(1,a.time*4);ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,Math.PI*2);ctx.stroke();}ctx.globalAlpha=1;}
  }
  for(const b of bullets){if(b.destroyed)continue;ctx.fillStyle=world.colors[b.sin];ctx.beginPath();ctx.arc(b.x,b.y,b.radius,0,Math.PI*2);ctx.fill();}
  for(const b of bursts){ctx.strokeStyle=b.color;ctx.globalAlpha=Math.min(1,b.t*3);ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.stroke();}ctx.globalAlpha=1;
  }
  return {rules,reset,start,spawn,defeat,tick,draw,curveShot,status,entities:()=>enemies};
 }
-const waveSystem=createWaveSystem({player:()=>player,hp:()=>hp,alive:()=>alive,main:()=>equippedMain,damage,nearMiss,virtues,special,createMain:createVirtueEngine,timeScale:timeScaleAt,colors:sinColors,width:W,height:H,setPhase:setEncounterPhase,clearWave:()=>{virtues.encounter();special.newRound();nearSeen.clear();}});
+const waveSystem=createWaveSystem({player:()=>player,hp:()=>hp,alive:()=>alive,main:()=>equippedMain,damage,nearMiss,virtues,special,createMain:createVirtueEngine,timeScale:timeScaleAt,enemyTimeScale:(x,y)=>timeScaleAt(x,y)/special.slow(),colors:sinColors,width:W,height:H,setPhase:setEncounterPhase,clearWave:()=>{virtues.encounter();special.newRound();nearSeen.clear();}});
 function completeVirtue(){if(screen==='game'&&alive&&primaryVirtues.includes(equippedSpecial)&&(round===10||(bossesDefeated>=5&&round<11))){completedVirtues.add(equippedSpecial);try{localStorage.setItem('sevenfold-completed-virtues',JSON.stringify([...completedVirtues]));}catch{}refreshFreedom();}}
 function setEncounterPhase(phase){if(['wave','break','recovery','miniboss','boss'].includes(phase))encounterPhase=phase;}
 function useSpecial(){if(!alive||paused||modal||screen==='menu'&&!practiceActive)return false;return special.activate(aim.x,aim.y);}

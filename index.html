@@ -245,10 +245,10 @@ let activeBossRecord=null,encounterPhase='wave',bossesDefeated=0,aim={x:W/2,y:H/
 const virtues=createVirtueEngine({player:()=>player,hp:()=>hp,width:W,height:H,special:()=>special,curveShot:(s,dt)=>waveSystem.curveShot(s,dt),shotTimeScale:s=>timeScaleAt(s.x,s.y)});
 const special=createSpecialEngine({player:()=>player,hp:()=>hp,clutch:()=>clutch,canSpecial:()=>virtues.canSpecial(),canClutch:()=>virtues.canClutch(),onSpecial:()=>virtues.onSpecial(),targets:()=>virtues.targets(),bullets:()=>virtues.bullets(),destroyBullet:b=>virtues.destroyBullet(b),hit:(t,d,n)=>virtues.hit(t,d,n),defeat:t=>virtues.defeat(t),curveShot:(s,dt)=>waveSystem.curveShot(s,dt),setHp,heal,fillClutch:()=>{clutch=100;},width:W,height:H});
 function createWaveSystem(world){
- const rules={hp:{Pride:5,Wrath:5,Greed:5,Lust:5,Envy:5,Gluttony:1,Sloth:3},gluttonyHp:[1,5,10,15],lustDisable:2,projectileDamage:5,chargeDamage:5,slothDamage:5,copiedDamageScale:2,prideRange:250,prideSpeed:145,greedBaseInterval:2.1,bulletSpeed:235,wrathAccel:460,wrathMaxSpeed:420,lustRadius:260,lustPull:120,lustShotPull:350,slothTrigger:88,slothRadius:130,slothDelay:1.15,breakDuration:3};
- const names=Object.keys(rules.hp);let enemies=[],bullets=[],bursts=[],defeated=[],id=0,wave=0,remaining=0,phase='idle',breakLeft=0,enabled=false;
- const p=()=>world.player();const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);const living=e=>!e.dead&&e.hp>0;
- const abilities=e=>e.sin==='Gluttony'?(e.absorbed.length===3?e.absorbed:[]):[e.sin];
+ const rules={hp:{Pride:5,Wrath:5,Greed:5,Lust:5,Envy:5,Gluttony:1,Sloth:3},gluttonyHp:[1,5,10,15],lustDisable:2,projectileDamage:5,chargeDamage:5,slothDamage:5,copiedDamageScale:2,prideRange:250,prideSpeed:145,greedBaseInterval:2.1,bulletSpeed:235,wrathAccel:460,wrathMaxSpeed:420,lustRadius:260,lustPull:120,lustShotPull:350,slothTrigger:88,slothRadius:130,slothDelay:1.15,breakDuration:3,fadeDuration:1.5,spawnInterval:.8,baseAllowance:9,greedGroupChance:.8,envyGroupChance:.5,fadeContactDamage:1};
+ const names=Object.keys(rules.hp);let enemies=[],bullets=[],bursts=[],defeated=[],id=0,wave=0,remaining=0,phase='idle',breakLeft=0,enabled=false,pending=0,spawnClock=0,allowance=0,groupsSpawned=0,bonusSpawned=0;
+ const p=()=>world.player();const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);const living=e=>!e.dead&&e.hp>0;const active=e=>living(e)&&!e.fade;
+ const abilities=e=>e.fade?[]:e.sin==='Gluttony'?(e.absorbed.length===3?e.absorbed:[]):[e.sin];
  const has=(e,n)=>abilities(e).includes(n);
  const movement=e=>abilities(e).filter(n=>['Pride','Wrath','Sloth'].includes(n)).at(-1)||null;
  const silent=e=>e.sin==='Sloth'||e.sin==='Gluttony'&&e.absorbed.length===3&&e.absorbed.at(-1)==='Sloth';
@@ -256,23 +256,46 @@ function createWaveSystem(world){
  const aliveEnemies=()=>enemies.filter(living);
  const greedCount=()=>aliveEnemies().filter(e=>has(e,'Greed')).length;
  const attackDamage=(e,base=rules.projectileDamage)=>base+(has(e,'Greed')?greedCount():0);
- function reset(){for(const e of enemies)world.virtues.removeTarget(e);for(const b of bullets)world.virtues.removeBullet(b);enemies=[];bullets=[];bursts=[];defeated=[];id=0;wave=0;remaining=0;phase='idle';breakLeft=0;enabled=false;}
+ function reset(){for(const e of enemies)world.virtues.removeTarget(e);for(const b of bullets)world.virtues.removeBullet(b);enemies=[];bullets=[];bursts=[];defeated=[];id=0;wave=0;remaining=0;phase='idle';breakLeft=0;enabled=false;pending=0;spawnClock=0;allowance=0;groupsSpawned=0;bonusSpawned=0;}
  function clearBullets(){for(const b of bullets)world.virtues.destroyBullet(b);bullets=[];}
- function spawn(sin,x,y){
+ function spawn(sin,x,y,fade=null){
   if(!names.includes(sin))return null;const roundBonus=Math.max(0,world.round()-1),max=rules.hp[sin]+roundBonus;
-  const e={id:++id,sin,sins:[sin],kind:'standard',x,y,radius:sin==='Gluttony'?22:sin==='Wrath'?15:17,hp:max,maxHp:max,vx:0,vy:0,shotTimer:.6+Math.random()*.8,greedTimer:.8+Math.random(),envyTimer:1.4+Math.random(),copied:null,copyDelay:0,shield:sin==='Envy',absorbed:[],fuse:null,dead:false,contact:0,roundBonus,lustDisabled:0};
+  const e={id:++id,sin,sins:[sin],kind:'standard',x,y,radius:sin==='Gluttony'?22:sin==='Wrath'?15:17,hp:max,maxHp:max,vx:0,vy:0,shotTimer:.6+Math.random()*.8,greedTimer:.8+Math.random(),envyTimer:1.4+Math.random(),copied:null,copyDelay:0,shield:sin==='Envy',absorbed:[],fuse:null,dead:false,contact:0,roundBonus,lustDisabled:0,fade,fadeTouch:false};if(fade){e.x=fade.fromX;e.y=fade.fromY;}
   e.onDamage=(amount,source)=>{if(!living(e)||amount<=0)return false;if(e.shield){e.shield=false;bursts.push({x:e.x,y:e.y,r:29,t:.3,color:'#60e8e3'});return false;}let prev=e.hp;e.hp=Math.max(0,e.hp-amount);if(e.copyEngine)e.copyEngine.onHealthChange((e.hp-prev)/e.maxHp*100);if(e.hp<=0)defeat(e);else if(has(e,'Lust'))e.lustDisabled=rules.lustDisable;return true;};
   e.onTimerDefeat=()=>{defeat(e);return true;};e.onDefeat=()=>defeat(e);
-  enemies.push(e);world.virtues.registerTarget(e);remaining++;return e;
+  enemies.push(e);world.virtues.registerTarget(e);remaining++;if(!e.fade)absorbHistory(e);return e;
  }
- function defeat(e){if(e.dead)return;world.reward(e.kind);e.timerLeft=null;if(e.copyEngine)for(const s of e.copyEngine.shots())world.virtues.destroyBullet(s);e.hp=0;e.dead=true;e.virtueDefeated=true;remaining=Math.max(0,remaining-1);world.virtues.removeTarget(e);bursts.push({x:e.x,y:e.y,r:e.radius*2,t:.35,color:world.colors[e.sin]});if(e.sin!=='Gluttony'&&!defeated.includes(e.sin)){defeated.push(e.sin);for(const g of enemies)if(living(g)&&g.sin==='Gluttony'&&g.absorbed.length<3&&!g.absorbed.includes(e.sin)){g.absorbed.push(e.sin);g.sins=['Gluttony',...g.absorbed];g.maxHp=rules.gluttonyHp[g.absorbed.length]+g.roundBonus;g.hp=g.maxHp;if(g.absorbed.length===3&&g.absorbed.includes('Envy'))g.shield=true;}}}
+ function absorbHistory(g){if(!active(g)||g.sin!=='Gluttony')return;for(const sin of defeated){if(g.absorbed.length>=3)break;if(g.absorbed.includes(sin))continue;g.absorbed.push(sin);g.sins=['Gluttony',...g.absorbed];g.maxHp=rules.gluttonyHp[g.absorbed.length]+g.roundBonus;g.hp=g.maxHp;if(g.absorbed.length===3&&g.absorbed.includes('Envy'))g.shield=true;}}
+ function defeat(e){if(e.dead)return;world.reward(e.kind);e.timerLeft=null;if(e.copyEngine)for(const s of e.copyEngine.shots())world.virtues.destroyBullet(s);e.hp=0;e.dead=true;e.virtueDefeated=true;remaining=Math.max(0,remaining-1);world.virtues.removeTarget(e);bursts.push({x:e.x,y:e.y,r:e.radius*2,t:.35,color:world.colors[e.sin]});if(e.sin!=='Gluttony'&&!defeated.includes(e.sin)){defeated.push(e.sin);for(const g of enemies)absorbHistory(g);}}
+ function groupSize(sin,rng=Math.random){const chance=sin==='Greed'?rules.greedGroupChance:sin==='Envy'?rules.envyGroupChance:0;let total=1;if(chance>0)while(rng()<chance)total++;return total;}
+ function nearestWall(x,y){const edges=[x,world.width-x,y,world.height-y];return edges.indexOf(Math.min(...edges));}
+ function spawnGroup(){
+  if(pending<=0)return;
+  const sin=names[Math.floor(Math.random()*names.length)],count=groupSize(sin);
+  const cx=35+Math.random()*(world.width-70),cy=35+Math.random()*(world.height-70),wall=nearestWall(cx,cy),vertical=wall<2;
+  const span=vertical?world.height:world.width,depth=vertical?world.width:world.height,spacing=42;
+  const columns=Math.max(1,Math.min(count,Math.floor((span-64)/spacing)+1));
+  const center=vertical?cy:cx,first=clamp(center-(columns-1)*spacing/2,32,span-32-(columns-1)*spacing);
+  for(let i=0;i<count;i++){const col=i%columns,row=Math.floor(i/columns),along=first+col*spacing;
+   const baseDepth=wall===0?cx:wall===1?world.width-cx:wall===2?cy:world.height-cy;
+   const inward=clamp(baseDepth+row*spacing,32,depth-32);
+   let x,y,fromX,fromY;
+   if(vertical){x=wall===0?inward:world.width-inward;y=along;fromX=wall===0?0:world.width;fromY=y;}
+   else{x=along;y=wall===2?inward:world.height-inward;fromX=x;fromY=wall===2?0:world.height;}
+   spawn(sin,x,y,{fromX,fromY,toX:x,toY:y,elapsed:0});
+  }
+  pending--;groupsSpawned++;bonusSpawned+=count-1;
+ }
  function spawnWave(){
   wave++;phase='wave';world.setPhase('wave');defeated=[];remaining=0;enemies=[];clearBullets();
-  let list=['Pride','Wrath','Greed','Greed','Greed','Lust','Envy','Gluttony','Sloth'];
-  if(wave>1)for(let i=0;i<Math.min(12,wave-1);i++)list.push(names[(wave+i*3)%7]);
-  // Place the initial Greed cluster together; distribute other types around the perimeter.
-  let angle=Math.random()*Math.PI*2;let gi=0;const gx=world.width/2+Math.cos(angle)*325,gy=world.height/2+Math.sin(angle)*260;let non=0;
-  for(const s of list){let x,y;if(s==='Greed'&&gi<3){const a=gi++*Math.PI*2/3;x=gx+Math.cos(a)*40;y=gy+Math.sin(a)*40;}else{let a=angle+(++non)*Math.PI*2/(list.length-2);x=world.width/2+Math.cos(a)*390;y=world.height/2+Math.sin(a)*290;}spawn(s,clamp(x,30,world.width-30),clamp(y,30,world.height-30));}
+  allowance=rules.baseAllowance+Math.min(12,wave-1);pending=allowance;groupsSpawned=0;bonusSpawned=0;spawnClock=rules.spawnInterval;spawnGroup();
+ }
+ function advanceFade(e,dt){const f=e.fade,oldX=e.x,oldY=e.y;f.elapsed=Math.min(rules.fadeDuration,f.elapsed+dt);const t=f.elapsed/rules.fadeDuration,s=t*t*(3-2*t);e.x=f.fromX+(f.toX-f.fromX)*s;e.y=f.fromY+(f.toY-f.fromY)*s;
+  const q=p(),dx=e.x-oldX,dy=e.y-oldY,l=dx*dx+dy*dy,u=l?clamp(((q.x-oldX)*dx+(q.y-oldY)*dy)/l,0,1):0,r=e.radius+q.radius;
+  const contact=Math.hypot(q.x-oldX-u*dx,q.y-oldY-u*dy)<=r;
+  if(contact&&!e.fadeTouch&&world.damage(rules.fadeContactDamage,e)){e.fadeTouch=true;if(living(e)){e.hp=Math.max(0,e.hp-rules.fadeContactDamage);if(e.hp<=0)defeat(e);}}
+  if(Math.hypot(q.x-e.x,q.y-e.y)>r)e.fadeTouch=false;
+  if(living(e)&&t>=1){e.fade=null;absorbHistory(e);}
  }
  function start(){reset();enabled=true;spawnWave();}
  function fire(e,damage=attackDamage(e)){
@@ -299,9 +322,10 @@ function createWaveSystem(world){
  function tick(dt){
   if(!enabled)return;bursts=bursts.filter(b=>(b.t-=dt)>0);
   if(phase==='break'){breakLeft-=dt;if(breakLeft<=0)spawnWave();return;}
+  if(pending>0){spawnClock-=dt;while(pending>0&&spawnClock<=1e-9){spawnGroup();spawnClock+=rules.spawnInterval;}}
   const f=pullAt(p().x,p().y,rules.lustPull);p().x+=f.x*dt;p().y+=f.y*dt;
   const greeds=greedCount();
-  for(const e of [...enemies]){if(!living(e))continue;let step=dt*world.enemyTimeScale(e.x,e.y),dx=p().x-e.x,dy=p().y-e.y,d=Math.hypot(dx,dy)||1;const u=dx/d,v=dy/d;
+  for(const e of [...enemies]){if(!living(e))continue;if(e.fade){advanceFade(e,dt);continue;}let step=dt*world.enemyTimeScale(e.x,e.y),dx=p().x-e.x,dy=p().y-e.y,d=Math.hypot(dx,dy)||1;const u=dx/d,v=dy/d;
    e.contact=Math.max(0,e.contact-step);e.lustDisabled=Math.max(0,e.lustDisabled-dt);
    const motion=movement(e),quiet=silent(e);if(motion!=='Wrath'){e.vx=0;e.vy=0;}if(motion==='Wrath'&&!quiet){e.vx+=u*rules.wrathAccel*step;e.vy+=v*rules.wrathAccel*step;const speed=Math.hypot(e.vx,e.vy);if(speed>rules.wrathMaxSpeed){e.vx*=rules.wrathMaxSpeed/speed;e.vy*=rules.wrathMaxSpeed/speed;}}
    let mx=e.vx,my=e.vy;if(motion==='Pride'&&!quiet&&d<rules.prideRange){mx-=u*rules.prideSpeed;my-=v*rules.prideSpeed;}
@@ -324,14 +348,14 @@ function createWaveSystem(world){
    if(b.x<-15||b.x>world.width+15||b.y<-15||b.y>world.height+15){if(b.nearCandidate&&!b.touched)world.nearMiss(b.id);world.virtues.destroyBullet(b);}
   }
   bullets=bullets.filter(b=>!b.destroyed);enemies=enemies.filter(e=>!e.dead);
-  if(remaining<=0&&world.alive()){phase='break';breakLeft=rules.breakDuration;clearBullets();world.clearWave();world.setPhase('break');}
+  if(remaining<=0&&pending===0&&world.alive()){phase='break';breakLeft=rules.breakDuration;clearBullets();world.clearWave();world.setPhase('break');}
  }
- function status(){return {wave,phase,remaining,breakLeft,greedCount:greedCount(),greedDamage:rules.projectileDamage+greedCount(),enemies:enemies.filter(living).map(e=>({sin:e.sin,hp:e.hp,maxHp:e.maxHp,shield:e.shield,absorbed:[...e.absorbed],copied:e.copied,x:e.x,y:e.y,fuse:e.fuse,lustDisabled:e.lustDisabled,timerLeft:e.timerLeft??null})),bullets:bullets.length};}
- function draw(ctx){for(const e of enemies){if(!living(e))continue;const c=world.colors[e.sin];ctx.save();ctx.translate(e.x,e.y);
+ function status(){return {wave,phase,remaining,pending,allowance,groupsSpawned,bonusSpawned,breakLeft,greedCount:greedCount(),greedDamage:rules.projectileDamage+greedCount(),enemies:enemies.filter(living).map(e=>({sin:e.sin,hp:e.hp,maxHp:e.maxHp,shield:e.shield,absorbed:[...e.absorbed],copied:e.copied,x:e.x,y:e.y,fuse:e.fuse,lustDisabled:e.lustDisabled,timerLeft:e.timerLeft??null,fade:e.fade?e.fade.elapsed/rules.fadeDuration:null})),bullets:bullets.length};}
+ function draw(ctx){for(const e of enemies){if(!living(e))continue;const c=world.colors[e.sin],opacity=e.fade?Math.max(.1,e.fade.elapsed/rules.fadeDuration):1;ctx.save();ctx.globalAlpha=opacity;ctx.translate(e.x,e.y);
   if(!silent(e)&&has(e,'Lust')&&e.lustDisabled<=0){ctx.strokeStyle='#ec489940';ctx.lineWidth=1;for(const rr of [65,135,rules.lustRadius]){ctx.beginPath();ctx.arc(0,0,rr,0,Math.PI*2);ctx.stroke();}}
   if(has(e,'Sloth')&&e.fuse!==null){ctx.fillStyle='#a78bfa22';ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,rules.slothRadius,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(0,0,rules.slothRadius*(1-e.fuse/rules.slothDelay),0,Math.PI*2);ctx.stroke();}
   ctx.strokeStyle=c;ctx.fillStyle=c+'35';ctx.lineWidth=2.5;ctx.beginPath();if(e.sin==='Pride'){ctx.moveTo(0,-19);ctx.lineTo(19,0);ctx.lineTo(0,19);ctx.lineTo(-19,0);ctx.closePath();}else if(e.sin==='Wrath'){ctx.rotate(Math.atan2(e.vy,e.vx));ctx.moveTo(21,0);ctx.lineTo(-15,-13);ctx.lineTo(-9,0);ctx.lineTo(-15,13);ctx.closePath();}else if(e.sin==='Greed'||e.sin==='Sloth'){ctx.rect(-15,-15,30,30);}else{ctx.arc(0,0,e.radius,0,Math.PI*2);}ctx.fill();ctx.stroke();ctx.restore();
-  ctx.save();ctx.translate(e.x,e.y);if(e.shield){ctx.strokeStyle='#73ffed';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,e.radius+7,0,Math.PI*2);ctx.stroke();}
+  ctx.save();ctx.globalAlpha=opacity;ctx.translate(e.x,e.y);if(e.shield){ctx.strokeStyle='#73ffed';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,e.radius+7,0,Math.PI*2);ctx.stroke();}
   if(e.sin==='Gluttony'){for(let i=0;i<3;i++){let a=i*Math.PI*2/3-Math.PI/2;ctx.fillStyle=world.colors[e.absorbed[i]]||'#343b45';ctx.beginPath();ctx.arc(Math.cos(a)*11,Math.sin(a)*11,4,0,Math.PI*2);ctx.fill();}}
   if(has(e,'Lust')&&e.lustDisabled>0){ctx.strokeStyle='#8c8796';ctx.setLineDash([3,4]);ctx.beginPath();ctx.arc(0,0,e.radius+5,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
   if(e.sin==='Lust'){ctx.fillStyle='#14121d';ctx.beginPath();ctx.arc(0,0,6,0,Math.PI*2);ctx.fill();}
@@ -342,7 +366,7 @@ function createWaveSystem(world){
  for(const b of bullets){if(b.destroyed)continue;ctx.fillStyle=world.colors[b.sin];ctx.beginPath();ctx.arc(b.x,b.y,b.radius,0,Math.PI*2);ctx.fill();}
  for(const b of bursts){ctx.strokeStyle=b.color;ctx.globalAlpha=Math.min(1,b.t*3);ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.stroke();}ctx.globalAlpha=1;
  }
- return {rules,reset,start,spawn,defeat,tick,draw,curveShot,status,greedCount,attackDamage,entities:()=>enemies};
+ return {rules,reset,start,spawn,defeat,tick,draw,curveShot,status,greedCount,attackDamage,groupSize,entities:()=>enemies};
 }
 const waveSystem=createWaveSystem({player:()=>player,hp:()=>hp,round:()=>round,alive:()=>alive,main:()=>equippedMain,reward:earnSouls,damage,expireTimer:expireEnvyTimer,nearMiss,virtues,special,createMain:createVirtueEngine,timeScale:timeScaleAt,enemyTimeScale:(x,y)=>timeScaleAt(x,y)/special.slow(),colors:sinColors,width:W,height:H,setPhase:setEncounterPhase,clearWave:()=>{virtues.encounter();special.newRound();nearSeen.clear();}});
 function completeVirtue(){if(screen==='game'&&alive&&primaryVirtues.includes(equippedSpecial)&&(round===10||(bossesDefeated>=5&&round<11))){completedVirtues.add(equippedSpecial);try{localStorage.setItem('sevenfold-completed-virtues',JSON.stringify([...completedVirtues]));}catch{}refreshFreedom();}}
@@ -402,7 +426,7 @@ function update(dt){if(!alive)return;if(screen==='game')elapsed+=dt;invuln=Math.
  if(dodge.phase==='recharge'){let duration=style===0?5:style===1?6:5;dodge.charge=Math.min(1,dodge.time/duration);if(dodge.charge>=1){dodge.phase='ready';dodge.time=0;}}
  clampPlayer();special.tick(dt);virtues.tick(dt);if(screen==='game'&&alive){waveSystem.tick(dt);clampPlayer();}}
 function gauge(id,amount,state,mode=''){let e=$(id),v=Math.floor(Math.max(0,Math.min(100,amount))+1e-7);e.style.setProperty('--fill',v+'%');e.classList.toggle('ready',mode==='ready');e.classList.toggle('active',mode==='active');e.classList.toggle('debt',mode==='debt');e.querySelector('.gauge-value').textContent=v+'%';e.querySelector('.gauge-state').textContent=state;e.setAttribute('aria-valuenow',String(v));}
-function hud(){const w=waveSystem.status();$('waveStatus').textContent=w.phase==='break'?'Break · '+Math.ceil(w.breakLeft)+'s':'Wave '+Math.max(1,w.wave)+' · '+w.remaining+' left'+(w.greedCount?' · Greed '+w.greedDamage+' DMG':'');let sec=Math.floor(elapsed),min=Math.floor(sec/60);$('time').textContent=`${String(min).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;let phase=dodge.phase, state=phase==='ready'?'READY':phase==='anchor'?'RETURN':phase==='dash'?'DASH':phase==='thread'?'THREADING':phase==='borrow'?'BORROWING':phase==='debt'?'REPAYING':'RECHARGING';let mode=phase==='ready'?'ready':phase==='debt'?'debt':['dash','anchor','thread','borrow'].includes(phase)?'active':'';let value=dodge.charge*100;if(phase==='anchor')value=100*Math.max(0,1-dodge.time/3);if(phase==='debt')value=100*Math.max(0,1-dodge.time/Math.max(.001,dodge.used*.8));gauge('dodgeL',value,state,mode);gauge('dodgeR',value,state,mode);gauge('clutch',virtues.canClutch()?clutch:0,!virtues.canClutch()?'DISABLED':clutch>=100?'READY':'CHARGING',virtues.canClutch()&&clutch>=100?'ready':'');const v=virtues.status();$('attackName').textContent=v.name;$('attackValue').textContent=(v.name==='Mercy'||v.name==='Sacrifice')?(v.timers.length?Math.max(...v.timers.map(t=>Math.min(100,100*t.elapsed/t.required))).toFixed(0)+'% survival':'Survival timer'):v.damage.toFixed(2)+' DMG'+(special.status().diligence?' + '+special.aimedDamage().toFixed(2)+' DIL':'');$('attackReady').textContent=v.cooldown>0?v.cooldown.toFixed(2)+'s':(v.aimed?'READY · AIM + LMB':'READY · AUTO + LMB');const s=special.status();$('specialName').textContent=s.equipped==='Freedom'?'Freedom · '+s.name:s.name;$('specialPips').textContent='◆ '.repeat(s.uses)+'◇ '.repeat(3-s.uses);$('specialButton').disabled=!s.enabled||s.uses===0;$('specialNotice').textContent=s.notice||(!s.enabled?'Disabled':s.name==='Patience'?'Stored: '+s.stored.toFixed(1)+'%':s.name==='Charity'&&s.armed?'Reflection prepared':s.name==='Kindness'&&s.mirror>0?s.mirror.toFixed(1)+'s mirror':s.diligence?'Diligence active':s.name==='Purity'&&s.purityUses<3?s.purity+'× main damage':s.slow===.5?'Half speed':s.equipped==='Freedom'?(['wave','break','recovery'].includes(encounterPhase)?'Scroll to switch':'Switching locked'):'');}
+function hud(){const w=waveSystem.status();$('waveStatus').textContent=w.phase==='break'?'Break · '+Math.ceil(w.breakLeft)+'s':'Wave '+Math.max(1,w.wave)+' · '+w.remaining+' present'+(w.pending?' · '+w.pending+' incoming':'')+(w.greedCount?' · Greed '+w.greedDamage+' DMG':'');let sec=Math.floor(elapsed),min=Math.floor(sec/60);$('time').textContent=`${String(min).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;let phase=dodge.phase, state=phase==='ready'?'READY':phase==='anchor'?'RETURN':phase==='dash'?'DASH':phase==='thread'?'THREADING':phase==='borrow'?'BORROWING':phase==='debt'?'REPAYING':'RECHARGING';let mode=phase==='ready'?'ready':phase==='debt'?'debt':['dash','anchor','thread','borrow'].includes(phase)?'active':'';let value=dodge.charge*100;if(phase==='anchor')value=100*Math.max(0,1-dodge.time/3);if(phase==='debt')value=100*Math.max(0,1-dodge.time/Math.max(.001,dodge.used*.8));gauge('dodgeL',value,state,mode);gauge('dodgeR',value,state,mode);gauge('clutch',virtues.canClutch()?clutch:0,!virtues.canClutch()?'DISABLED':clutch>=100?'READY':'CHARGING',virtues.canClutch()&&clutch>=100?'ready':'');const v=virtues.status();$('attackName').textContent=v.name;$('attackValue').textContent=(v.name==='Mercy'||v.name==='Sacrifice')?(v.timers.length?Math.max(...v.timers.map(t=>Math.min(100,100*t.elapsed/t.required))).toFixed(0)+'% survival':'Survival timer'):v.damage.toFixed(2)+' DMG'+(special.status().diligence?' + '+special.aimedDamage().toFixed(2)+' DIL':'');$('attackReady').textContent=v.cooldown>0?v.cooldown.toFixed(2)+'s':(v.aimed?'READY · AIM + LMB':'READY · AUTO + LMB');const s=special.status();$('specialName').textContent=s.equipped==='Freedom'?'Freedom · '+s.name:s.name;$('specialPips').textContent='◆ '.repeat(s.uses)+'◇ '.repeat(3-s.uses);$('specialButton').disabled=!s.enabled||s.uses===0;$('specialNotice').textContent=s.notice||(!s.enabled?'Disabled':s.name==='Patience'?'Stored: '+s.stored.toFixed(1)+'%':s.name==='Charity'&&s.armed?'Reflection prepared':s.name==='Kindness'&&s.mirror>0?s.mirror.toFixed(1)+'s mirror':s.diligence?'Diligence active':s.name==='Purity'&&s.purityUses<3?s.purity+'× main damage':s.slow===.5?'Half speed':s.equipped==='Freedom'?(['wave','break','recovery'].includes(encounterPhase)?'Scroll to switch':'Switching locked'):'');}
 function draw(){if(screen==='menu'){let t=practiceTransform();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#10151e';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(t.scale,0,0,t.scale,t.x,t.y);}else{ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);ctx.fillStyle='#121721';ctx.fillRect(0,0,W,H);}
  // Low contrast floor marks preserve projectile readability when enemies are added.
  if(screen==='game'){ctx.strokeStyle='#ffffff07';ctx.lineWidth=1;ctx.beginPath();for(let x=50;x<W;x+=50){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=50;y<H;y+=50){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke();}

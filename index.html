@@ -272,16 +272,9 @@ function createWaveSystem(world){
  function spawnGroup(){
   if(pending<=0)return;
   const sin=names[Math.floor(Math.random()*names.length)],count=groupSize(sin);
-  const cx=35+Math.random()*(world.width-70),cy=35+Math.random()*(world.height-70),wall=nearestWall(cx,cy),vertical=wall<2;
-  const span=vertical?world.height:world.width,depth=vertical?world.width:world.height,spacing=42;
-  const columns=Math.max(1,Math.min(count,Math.floor((span-64)/spacing)+1));
-  const center=vertical?cy:cx,first=clamp(center-(columns-1)*spacing/2,32,span-32-(columns-1)*spacing);
-  for(let i=0;i<count;i++){const col=i%columns,row=Math.floor(i/columns),along=first+col*spacing;
-   const baseDepth=wall===0?cx:wall===1?world.width-cx:wall===2?cy:world.height-cy;
-   const inward=clamp(baseDepth+row*spacing,32,depth-32);
-   let x,y,fromX,fromY;
-   if(vertical){x=wall===0?inward:world.width-inward;y=along;fromX=wall===0?0:world.width;fromY=y;}
-   else{x=along;y=wall===2?inward:world.height-inward;fromX=x;fromY=wall===2?0:world.height;}
+  for(let i=0;i<count;i++){
+   const x=35+Math.random()*(world.width-70),y=35+Math.random()*(world.height-70),wall=nearestWall(x,y);
+   const fromX=wall===0?0:wall===1?world.width:x,fromY=wall===2?0:wall===3?world.height:y;
    spawn(sin,x,y,{fromX,fromY,toX:x,toY:y,elapsed:0});
   }
   pending--;groupsSpawned++;bonusSpawned+=count-1;

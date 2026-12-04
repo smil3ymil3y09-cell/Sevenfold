@@ -288,7 +288,7 @@ function createWaveSystem(world){
  }
  function spawnWave(){
   wave++;phase='wave';world.setPhase('wave');defeated=[];remaining=0;enemies=[];clearBullets();
-  allowance=rules.baseAllowance+Math.min(12,wave-1);pending=allowance;groupsSpawned=0;bonusSpawned=0;spawnClock=rules.spawnInterval;spawnGroup();
+  allowance=rules.baseAllowance+Math.max(0,world.round()-1);pending=allowance;groupsSpawned=0;bonusSpawned=0;spawnClock=rules.spawnInterval;spawnGroup();
  }
  function advanceFade(e,dt){const f=e.fade,oldX=e.x,oldY=e.y;f.elapsed=Math.min(rules.fadeDuration,f.elapsed+dt);const t=f.elapsed/rules.fadeDuration,s=t*t*(3-2*t);e.x=f.fromX+(f.toX-f.fromX)*s;e.y=f.fromY+(f.toY-f.fromY)*s;
   const q=p(),dx=e.x-oldX,dy=e.y-oldY,l=dx*dx+dy*dy,u=l?clamp(((q.x-oldX)*dx+(q.y-oldY)*dy)/l,0,1):0,r=e.radius+q.radius;
@@ -405,7 +405,7 @@ function heal(n){if(!alive||!Number.isFinite(n)||n<=0||hp>=100)return false;setH
 function healClutch(){if(alive&&!paused&&clutch>=100&&hp<100&&virtues.onClutch()){clutch=0;heal(10);}}
 // Future projectiles may call nearMiss once they pass close without colliding.
 // Unique ids ensure a single bullet cannot repeatedly generate clutch charge.
-function nearMiss(id){if(!alive||!virtues.canClutch()||hp>=100||clutch>=100||nearSeen.has(id))return;nearSeen.add(id);clutch=Math.min(100,clutch+.35+(100-hp)*.0425);}
+function nearMiss(id){if(!alive||!virtues.canClutch()||hp>=100||clutch>=100||nearSeen.has(id))return;nearSeen.add(id);clutch=Math.min(100,clutch+2+(100-hp)*.16);}
 function checkNearBullet(b){const d=Math.hypot(b.x-player.x,b.y-player.y), r=b.radius??3;if(d>player.radius+r&&d<player.radius+r+24&&b.id!=null)nearMiss(b.id);}
 function setBoss(name='',fraction=0,sins=[]){activeBossRecord=name?{name,sins:[...sins]}:null;$('bossName').textContent=name||'No active boss';$('bossName').classList.toggle('idle',!name);let pct=Math.max(0,Math.min(1,fraction))*100;$('bossFill').style.width=pct+'%';$('bossHealth').setAttribute('aria-valuenow',String(pct));$('bossSins').replaceChildren();if(!sins.length){let s=document.createElement('span');s.className='empty-sins';s.textContent='—';$('bossSins').append(s)}else sins.forEach(sin=>{let s=document.createElement('span');s.className='sin';s.textContent=sin;s.style.color=sinColors[sin]||'#c6cdd6';$('bossSins').append(s)});}
 function finishEncounter(kind=encounterPhase){const finished=activeBossRecord;activeBossRecord=null;if((kind==='boss'||kind==='miniboss')&&finished&&screen==='game'&&alive){earnSouls(kind);if(kind==='boss'){bossesDefeated++;qualifySpecial(finished.sins);}}virtues.encounter();special.newRound();encounterPhase='break';round++;$('round').textContent=String(round).padStart(2,'0');nearSeen.clear();setBoss();}

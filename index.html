@@ -328,7 +328,7 @@ function createWaveSystem(world){
    if(!quiet&&has(e,'Greed')){e.greedTimer-=step;if(e.greedTimer<=0){fire(e);e.greedTimer=Math.max(.4,rules.greedBaseInterval/Math.sqrt(Math.max(1,greeds)));}}
    if(!quiet&&has(e,'Envy')){if(e.copied)updateCopy(e,step);else{e.envyTimer-=step;if(e.envyTimer<=0){fire(e);e.envyTimer=1.7;}}}
    if(!quiet&&motion==='Wrath'&&dist(p(),e)<=e.radius+p().radius&&e.contact<=0){if(hitPlayer(attackDamage(e,rules.chargeDamage),e))e.contact=.65;}
-   if(has(e,'Sloth')){if(e.fuse===null&&dist(p(),e)<rules.slothTrigger)e.fuse=rules.slothDelay;if(e.fuse!==null){e.fuse-=step;if(e.fuse<=0){bursts.push({x:e.x,y:e.y,r:rules.slothRadius,t:.45,color:world.colors[e.sin]});if(dist(p(),e)<=rules.slothRadius)hitPlayer(attackDamage(e,rules.slothDamage),e);defeat(e);}}}
+   if(has(e,'Sloth')){if(e.fuse===null&&dist(p(),e)<rules.slothTrigger)e.fuse=rules.slothDelay;if(e.fuse!==null){e.fuse-=step;if(e.fuse<=0){bursts.push({x:e.x,y:e.y,r:rules.slothRadius,t:.45,color:world.colors[e.sin]});const blastDamage=attackDamage(e,rules.slothDamage);if(dist(p(),e)<=rules.slothRadius)hitPlayer(blastDamage,e);for(const other of [...enemies])if(other!==e&&living(other)&&dist(other,e)<=rules.slothRadius)world.virtues.hit(other,blastDamage,'Sloth');defeat(e);}}}
   }
   // Keep shared registrations for copied projectiles current.
   const copyShots=new Set(enemies.filter(living).flatMap(e=>e.copyEngine?e.copyEngine.shots():[]));for(const b of world.virtues.bullets())if(b.id?.startsWith('copy-')&&!copyShots.has(b))world.virtues.removeBullet(b);

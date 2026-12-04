@@ -255,7 +255,7 @@ function createWaveSystem(world){
   e.onTimerDefeat=()=>{defeat(e);return true;};e.onDefeat=()=>defeat(e);
   enemies.push(e);world.virtues.registerTarget(e);remaining++;return e;
  }
- function defeat(e){if(e.dead)return;if(e.copyEngine)for(const s of e.copyEngine.shots())world.virtues.destroyBullet(s);e.hp=0;e.dead=true;e.virtueDefeated=true;remaining=Math.max(0,remaining-1);world.virtues.removeTarget(e);bursts.push({x:e.x,y:e.y,r:e.radius*2,t:.35,color:world.colors[e.sin]});if(e.sin!=='Gluttony'&&!defeated.includes(e.sin)){defeated.push(e.sin);for(const g of enemies)if(living(g)&&g.sin==='Gluttony'&&g.absorbed.length<3&&!g.absorbed.includes(e.sin)){g.absorbed.push(e.sin);g.sins=['Gluttony',...g.absorbed];g.maxHp=rules.gluttonyHp[g.absorbed.length]+g.roundBonus;g.hp=g.maxHp;if(g.absorbed.length===3&&g.absorbed.includes('Envy'))g.shield=true;}}}
+ function defeat(e){if(e.dead)return;e.timerLeft=null;if(e.copyEngine)for(const s of e.copyEngine.shots())world.virtues.destroyBullet(s);e.hp=0;e.dead=true;e.virtueDefeated=true;remaining=Math.max(0,remaining-1);world.virtues.removeTarget(e);bursts.push({x:e.x,y:e.y,r:e.radius*2,t:.35,color:world.colors[e.sin]});if(e.sin!=='Gluttony'&&!defeated.includes(e.sin)){defeated.push(e.sin);for(const g of enemies)if(living(g)&&g.sin==='Gluttony'&&g.absorbed.length<3&&!g.absorbed.includes(e.sin)){g.absorbed.push(e.sin);g.sins=['Gluttony',...g.absorbed];g.maxHp=rules.gluttonyHp[g.absorbed.length]+g.roundBonus;g.hp=g.maxHp;if(g.absorbed.length===3&&g.absorbed.includes('Envy'))g.shield=true;}}}
  function spawnWave(){
   wave++;phase='wave';world.setPhase('wave');defeated=[];remaining=0;enemies=[];clearBullets();
   let list=['Pride','Wrath','Greed','Greed','Greed','Lust','Envy','Gluttony','Sloth'];
@@ -304,7 +304,7 @@ function createWaveSystem(world){
    if(has(e,'Sloth')){if(e.fuse===null&&dist(p(),e)<rules.slothTrigger)e.fuse=rules.slothDelay;if(e.fuse!==null){e.fuse-=step;if(e.fuse<=0){bursts.push({x:e.x,y:e.y,r:rules.slothRadius,t:.45,color:world.colors[e.sin]});if(dist(p(),e)<=rules.slothRadius)hitPlayer(attackDamage(e,rules.slothDamage),e);defeat(e);}}}
   }
   // Keep shared registrations for copied projectiles current.
-  const copyShots=new Set(enemies.flatMap(e=>e.copyEngine?e.copyEngine.shots():[]));for(const b of world.virtues.bullets())if(b.id?.startsWith('copy-')&&!copyShots.has(b))world.virtues.removeBullet(b);
+  const copyShots=new Set(enemies.filter(living).flatMap(e=>e.copyEngine?e.copyEngine.shots():[]));for(const b of world.virtues.bullets())if(b.id?.startsWith('copy-')&&!copyShots.has(b))world.virtues.removeBullet(b);
   for(const b of bullets){if(b.destroyed)continue;let step=dt*world.timeScale(b.x,b.y),x=b.x,y=b.y;b.x+=b.vx*step;b.y+=b.vy*step;
    if(world.special.intercept(b))continue;
    const dx=b.x-x,dy=b.y-y,f=p().x-x,g=p().y-y,l=dx*dx+dy*dy,u=l?clamp((f*dx+g*dy)/l,0,1):0,d=Math.hypot(f-u*dx,g-u*dy);
@@ -316,7 +316,7 @@ function createWaveSystem(world){
   bullets=bullets.filter(b=>!b.destroyed);enemies=enemies.filter(e=>!e.dead);
   if(remaining<=0&&world.alive()){phase='break';breakLeft=rules.breakDuration;clearBullets();world.clearWave();world.setPhase('break');}
  }
- function status(){return {wave,phase,remaining,breakLeft,greedCount:greedCount(),greedDamage:rules.projectileDamage+greedCount(),enemies:enemies.map(e=>({sin:e.sin,hp:e.hp,maxHp:e.maxHp,shield:e.shield,absorbed:[...e.absorbed],copied:e.copied,x:e.x,y:e.y,fuse:e.fuse,lustDisabled:e.lustDisabled,timerLeft:e.timerLeft??null})),bullets:bullets.length};}
+ function status(){return {wave,phase,remaining,breakLeft,greedCount:greedCount(),greedDamage:rules.projectileDamage+greedCount(),enemies:enemies.filter(living).map(e=>({sin:e.sin,hp:e.hp,maxHp:e.maxHp,shield:e.shield,absorbed:[...e.absorbed],copied:e.copied,x:e.x,y:e.y,fuse:e.fuse,lustDisabled:e.lustDisabled,timerLeft:e.timerLeft??null})),bullets:bullets.length};}
  function draw(ctx){for(const e of enemies){if(!living(e))continue;const c=world.colors[e.sin];ctx.save();ctx.translate(e.x,e.y);
   if(!silent(e)&&has(e,'Lust')&&e.lustDisabled<=0){ctx.strokeStyle='#ec489940';ctx.lineWidth=1;for(const rr of [65,135,rules.lustRadius]){ctx.beginPath();ctx.arc(0,0,rr,0,Math.PI*2);ctx.stroke();}}
   if(has(e,'Sloth')&&e.fuse!==null){ctx.fillStyle='#a78bfa22';ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,rules.slothRadius,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(0,0,rules.slothRadius*(1-e.fuse/rules.slothDelay),0,Math.PI*2);ctx.stroke();}
